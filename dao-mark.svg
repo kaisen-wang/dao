@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="道 Dao">
+  <title>道（Dao）编程语言</title>
+  <!-- 一：外环 -->
+  <circle cx="128" cy="128" r="116" fill="none" stroke="#1A1A1A" stroke-width="3"/>
+  <!-- 四象：四范式，缺口即管道 -->
+  <g fill="none" stroke-width="24" stroke-linecap="round">
+    <path d="M214.92 141.77 A88 88 0 0 1 141.77 214.92" stroke="#1A1A1A"/>
+    <path d="M114.23 214.92 A88 88 0 0 1 41.08 141.77" stroke="#C8352B"/>
+    <path d="M41.08 114.23 A88 88 0 0 1 114.23 41.08" stroke="#1A1A1A"/>
+    <path d="M141.77 41.08 A88 88 0 0 1 214.92 114.23" stroke="#C8352B"/>
+  </g>
+  <!-- 道：居中（基线 = 中心 + 0.38×字号，CJK 视觉居中） -->
+  <text x="128" y="164" text-anchor="middle" font-size="96" font-weight="600" fill="#1A1A1A"
+        font-family="'Source Han Serif SC','Noto Serif CJK SC','Songti SC',serif">道</text>
+</svg>
