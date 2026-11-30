@@ -222,6 +222,13 @@ class NativeCodegen:
                 f"{getattr(inst, 'column', 0)}, vm.source))"
             )], False
         if op == OpCode.STORE_LOCAL:
+            if getattr(inst, "define", False):
+                # 声明语句需按 AST Environment.define 拒绝重名（含内置名遮蔽）
+                return [
+                    (f"vm._check_define_local(frame, L, G, names[{operand}], "
+                     f"{self.code.name.startswith('<module>')})"),
+                    f"L[names[{operand}]] = st.pop()",
+                ], False
             return [f"L[names[{operand}]] = st.pop()"], False
         if op == OpCode.LOAD_NAME:
             return [(
@@ -260,7 +267,7 @@ class NativeCodegen:
             else:
                 lines.append("_args = []")
             lines.append("_callee = st.pop()")
-            lines.append("st.append(vm._call(_callee, _args))")
+            lines.append(f"st.append(vm._call(_callee, _args, {inst.line}))")
             return lines, False
         if op == OpCode.RETURN_VALUE:
             # VM 的 _execute_frame 把 None 视为“本条指令没有返回值”，会继续

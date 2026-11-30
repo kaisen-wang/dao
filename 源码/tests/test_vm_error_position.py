@@ -72,6 +72,16 @@ ERROR_CASES = [
     '甲 = 1\na = [1]\n打印(a[9])',
     # AST 的常量重赋值错误不带位置信息
     '常量 a = 1\na = 2',
+    # 函数内未捕获异常：AST 会重包并追加调用栈（含调用点行号）
+    '函数 f(x)\n    返回 x // 0\n打印(f(1))',
+    '函数 f(x)\n    返回 未定义\n打印(f(1))',
+    '函数 f(x)\n    抛出 "函数内"\n打印(f(1))',
+    '函数 f(x)\n    返回 x // 0\n函数 g(x)\n    返回 f(x)\n打印(g(1))',
+    # 声明期重名（含内置名遮蔽）在 AST 侧由 Environment.define 拒绝
+    '函数 睡眠(x)\n    返回 x\n打印(睡眠(1))',
+    '定义 打印 = 1\n打印(打印)',
+    '定义 x = 1\n定义 x = 2\n打印(x)',
+    '函数 f()\n    返回 1\n函数 f()\n    返回 2\n打印(f())',
 ]
 
 
@@ -79,6 +89,19 @@ ERROR_CASES = [
 @pytest.mark.parametrize('mode', ['vm', 'jit'])
 def test_full_error_text_matches_ast(source, mode):
     assert _error_text(source, mode) == _error_text(source, 'ast')
+
+
+@pytest.mark.parametrize('mode', ['vm', 'jit'])
+def test_assignment_after_declaration_still_allowed(mode):
+    source = '定义 x = 1\nx = 2\n打印(x)\n'
+    assert _stdout(source, mode) == _stdout(source, 'ast') == '2\n'
+
+
+@pytest.mark.parametrize('mode', ['vm', 'jit'])
+def test_local_shadowing_of_builtin_still_allowed(mode):
+    # AST 只拒绝在声明所在作用域重名，函数内部遮蔽内置名是合法的
+    source = '函数 g()\n    函数 打印()\n        返回 7\n    返回 打印()\n打印(g())\n'
+    assert _stdout(source, mode) == _stdout(source, 'ast') == '7\n'
 
 
 @pytest.mark.parametrize('mode', ['vm', 'jit'])

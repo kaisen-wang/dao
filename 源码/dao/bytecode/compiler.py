@@ -304,7 +304,7 @@ class BytecodeCompiler:
         if stmt.name not in scope.local_names:
             scope.local_names.append(stmt.name)
         idx = scope.local_names.index(stmt.name)
-        code.emit(OpCode.STORE_LOCAL, idx, line=stmt.line)
+        code.emit(OpCode.STORE_LOCAL, idx, line=stmt.line, define=True)
         # 注解应用：结果写回同名局部变量（顺序自下而上）
         self._apply_annotations_to_local(stmt, idx, code)
         if leave_value:
@@ -324,7 +324,7 @@ class BytecodeCompiler:
         if stmt.name not in scope.local_names:
             scope.local_names.append(stmt.name)
         local_idx = scope.local_names.index(stmt.name)
-        code.emit(OpCode.STORE_LOCAL, local_idx, line=stmt.line)
+        code.emit(OpCode.STORE_LOCAL, local_idx, line=stmt.line, define=True)
         # 枚举注解统一委托 AST 解释器应用，操作数约定为 (stmt, name_idx)
         if stmt.annotations:
             idx = self._add_constant((stmt, local_idx), code)
@@ -502,7 +502,7 @@ class BytecodeCompiler:
         if stmt.name not in scope.local_names:
             scope.local_names.append(stmt.name)
         idx = scope.local_names.index(stmt.name)
-        code.emit(OpCode.STORE_LOCAL, idx, line=stmt.line)
+        code.emit(OpCode.STORE_LOCAL, idx, line=stmt.line, define=True)
         # 函数注解：按自下而上顺序包装函数并写回同名局部变量
         self._apply_annotations_to_local(stmt, idx, code)
 

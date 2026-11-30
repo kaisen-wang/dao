@@ -64,6 +64,8 @@ class VirtualMachine:
             self.globals[name] = func
         self._call_depth = 0
         self._max_call_depth = 1000
+        # 当前正在执行的函数帧（外层→内层），用于对齐 AST 的调用栈信息
+        self._call_stack: list[Frame] = []
         self._jit_enabled = False
         self._hotspot_detector = None
         self._type_feedback = {}
@@ -123,6 +125,50 @@ class VirtualMachine:
             return line, column, ""
         source = getattr(frame.code, "source", "") if frame is not None else ""
         return line, column, (source or self.source or "")
+
+    @staticmethod
+    def _check_define_local(frame, locals_map: dict, globals_map: dict,
+                            name: str, is_module: bool) -> None:
+        """对齐 AST ``Environment.define``：同名变量/函数/枚举不得重复声明。"""
+        if name in locals_map or (is_module and name in globals_map):
+            raise 运行时错误(f"变量 '{name}' 已经被定义过了", 0, 0, "")
+
+    def _attach_call_stack(self, exc: 运行时错误, frame: Frame) -> 运行时错误:
+        """按 AST ``_call_dao_function`` 的规则重包函数内未捕获错误。
+
+        AST 把 ``运行时错误``（含其子类）重包成 ``运行时错误``，并附上
+        ``func_env.get_stack()``；已有调用栈的错误（如委托给 AST 解释器的
+        方法调用）原样保留，避免重复追加。
+        """
+        if getattr(exc, "stack", None):
+            return exc
+        stack = [
+            {
+                "function": getattr(entry.code, "name", "") or "<匿名>",
+                "file": getattr(entry, "call_site_file", ""),
+                "line": getattr(entry, "call_site_line", 0),
+            }
+            for entry in self._call_stack
+        ]
+        wrapped = 运行时错误(
+            getattr(exc, "message", str(exc)),
+            getattr(exc, "line", 0),
+            getattr(exc, "column", 0),
+            getattr(exc, "source", self.source),
+            stack,
+        )
+        wrapped.filename = getattr(exc, "filename", "")
+        return wrapped
+
+    def _run_function_frame(self, frame: Frame, runner, *runner_args):
+        """执行函数帧；未捕获的运行时错误按 AST 语义附加调用栈。"""
+        self._call_stack.append(frame)
+        try:
+            return runner(*runner_args)
+        except 运行时错误 as exc:
+            raise self._attach_call_stack(exc, frame) from None
+        finally:
+            self._call_stack.pop()
 
     def run(self, code: CodeObject) -> object:
         self.source = getattr(code, "source", "") or ""
@@ -240,6 +286,13 @@ class VirtualMachine:
                 raise 名称错误(f"变量 '{name}' 未定义", *self._error_position(inst, frame))
         elif op == OpCode.STORE_LOCAL:
             name = frame.code.local_names[operand]
+            # 声明语句（定义/函数/枚举）按 AST Environment.define 拒绝重名；
+            # 顶层还需要检查注入到全局环境中的内置函数。
+            if getattr(inst, "define", False):
+                self._check_define_local(
+                    frame, frame.locals, self.globals, name,
+                    getattr(frame.code, "name", "").startswith("<module>"),
+                )
             if name in frame.constants:
                 # AST 的 Environment.set 对常量重赋值不附带位置（行 0、列 0、无源码）
                 raise 运行时错误(f"常量 '{name}' 不能被重新赋值", 0, 0, "")
@@ -307,7 +360,7 @@ class VirtualMachine:
             arg_count = operand
             args = [frame.pop() for _ in range(arg_count)][::-1]
             callee = frame.pop()
-            result = self._call(callee, args)
+            result = self._call(callee, args, inst.line)
             frame.push(result)
         elif op == OpCode.RETURN_VALUE:
             # 防御：语句型模块（如末行为赋值/循环）不产生值时返回 None，
@@ -1108,7 +1161,7 @@ class VirtualMachine:
         }
         return self._resolve_builtin_member(methods, name, "列表", inst, frame)
 
-    def _call(self, callee, args):
+    def _call(self, callee, args, call_line: int = 0, call_file: str = ""):
         self._call_depth += 1
         if self._call_depth > self._max_call_depth:
             raise 运行时错误("调用栈深度超限")
@@ -1125,19 +1178,27 @@ class VirtualMachine:
 
                 # 不把捕获的变量复制为新帧的局部变量：它们通过 defining_frame 作用域链
                 # 按引用访问，才能与 AST 解释器保持一致（捕获变量可被闭包内外共同修改）。
+                def _new_frame():
+                    new_frame = Frame(code=func_code, parent=defining_frame)
+                    new_frame.call_site_line = call_line
+                    new_frame.call_site_file = call_file
+                    for i, param in enumerate(func_code.local_names[:len(args)]):
+                        new_frame.locals[param] = args[i] if i < len(args) else None
+                    return new_frame
+
                 if native is not None:
                     from ..jit.native import _Deopt
-                    frame = Frame(code=func_code, parent=defining_frame)
-                    for i, param in enumerate(func_code.local_names[:len(args)]):
-                        frame.locals[param] = args[i] if i < len(args) else None
+                    frame = _new_frame()
                     try:
-                        return self._invoke_native(native, self, frame, func_code)
+                        return self._run_function_frame(
+                            frame, self._invoke_native, native, self, frame, func_code
+                        )
                     except _Deopt:
                         self._jit_compiler.handle_deoptimization(key)
-                        frame = Frame(code=func_code, parent=defining_frame)
-                        for i, param in enumerate(func_code.local_names[:len(args)]):
-                            frame.locals[param] = args[i] if i < len(args) else None
-                        return self._execute_frame(frame)
+                        frame = _new_frame()
+                        return self._run_function_frame(
+                            frame, self._execute_frame, frame
+                        )
 
                 if self._jit_enabled and self._hotspot_detector:
                     self._hotspot_detector.record_execution(key)
@@ -1150,16 +1211,15 @@ class VirtualMachine:
                         if specialized is not None:
                             func_code = specialized
 
-                frame = Frame(code=func_code, parent=defining_frame)
-                for i, param in enumerate(func_code.local_names[:len(args)]):
-                    frame.locals[param] = args[i] if i < len(args) else None
-                    if self._jit_enabled:
-                        from ..jit.type_feedback import TypeFeedbackEntry
+                frame = _new_frame()
+                if self._jit_enabled:
+                    from ..jit.type_feedback import TypeFeedbackEntry
+                    for i, param in enumerate(func_code.local_names[:len(args)]):
                         feedback_key = f"{key}.{param}"
                         if feedback_key not in self._type_feedback:
                             self._type_feedback[feedback_key] = TypeFeedbackEntry(code_id=feedback_key)
                         self._type_feedback[feedback_key].record_type(args[i] if i < len(args) else None)
-                return self._execute_frame(frame)
+                return self._run_function_frame(frame, self._execute_frame, frame)
             elif isinstance(callee, BuiltinFunction):
                 # 内置函数包装器只实现 .call()，不可直接 __call__
                 return callee.call(args, {})
