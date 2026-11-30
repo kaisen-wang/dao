@@ -67,7 +67,7 @@ def run_source(source: str, interpreter: Interpreter, filename: str = "<输入>"
         from dao.bytecode.disassembler import Disassembler
         from dao.vm.core import VirtualMachine
         compiler = BytecodeCompiler()
-        code = compiler.compile(ast)
+        code = compiler.compile(ast, source=source, filename=filename)
         if disasm:
             disassembler = Disassembler()
             print(disassembler.disassemble(code))

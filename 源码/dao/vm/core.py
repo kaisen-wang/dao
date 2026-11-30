@@ -54,6 +54,9 @@ class VirtualMachine:
     def __init__(self):
         # 与 AST 解释器保持一致：注入基础内置函数（打印/长度/范围等）
         self.globals: dict[str, object] = {}
+        # 当前运行代码的源码与文件名（供 VM 原生指令与委托 AST 节点报错使用）
+        self.source = ""
+        self.filename = ""
         # 全局常量名持久集合：桥接环境的 global 层别名到它，
         # 避免把全局常量误写到某个栈帧上。
         self._global_constants: set[str] = set()
@@ -103,11 +106,34 @@ class VirtualMachine:
     def _unary_not(self, value) -> bool:
         return not self._is_truthy(value)
 
-    def _binary_op(self, symbol: str, left, right, line: int = 0):
-        inst = SimpleNamespace(line=line, column=0)
+    def _binary_op(self, symbol: str, left, right, line: int = 0, column: int = 0):
+        inst = SimpleNamespace(line=line, column=column)
         return self._binary_operation(symbol, left, right, inst, None)
 
+    def _error_position(self, inst, frame: Frame | None = None, include_source: bool = True):
+        """取指令位置与源码，供 VM 原生指令错误与 AST 解释器对齐。
+
+        源码优先取当前帧 code 上的 source（函数字节码可能来自同一源文件），
+        其次取 VM 运行时保存的 source；``include_source=False`` 用于对齐 AST
+        侧某些只报行列、不附源码片段的错误（如索引越界与不支持索引类型）。
+        """
+        line = getattr(inst, "line", 0) or 0
+        column = getattr(inst, "column", 0) or 0
+        if not include_source:
+            return line, column, ""
+        source = getattr(frame.code, "source", "") if frame is not None else ""
+        return line, column, (source or self.source or "")
+
     def run(self, code: CodeObject) -> object:
+        self.source = getattr(code, "source", "") or ""
+        self.filename = getattr(code, "filename", "") or ""
+        # 委托执行的 AST 节点也依赖解释器上的 source/filename 生成错误位置。
+        # 仅在本次运行携带它们时同步，避免覆盖模块执行时解释器自行设置的值。
+        interpreter = self._get_import_interpreter()
+        if self.source:
+            interpreter.source = self.source
+        if self.filename:
+            interpreter.filename = self.filename
         frame = Frame(code=code)
         if self._jit_enabled and self._jit_compiler:
             from ..jit.native import _Deopt
@@ -174,7 +200,9 @@ class VirtualMachine:
         frame.pending_exc = (
             exc if isinstance(exc, 道错误)
             else wrap_python_exception(
-                exc, self._bridge_environment(frame), source=""
+                exc,
+                self._bridge_environment(frame),
+                source=(getattr(frame.code, "source", "") or self.source or ""),
             )
         )
         if isinstance(exc, DaoError):
@@ -209,11 +237,12 @@ class VirtualMachine:
             if name in frame.locals:
                 frame.push(frame.locals[name])
             else:
-                raise 名称错误(f"变量 '{name}' 未定义")
+                raise 名称错误(f"变量 '{name}' 未定义", *self._error_position(inst, frame))
         elif op == OpCode.STORE_LOCAL:
             name = frame.code.local_names[operand]
             if name in frame.constants:
-                raise 运行时错误(f"常量 '{name}' 不能被重新赋值")
+                # AST 的 Environment.set 对常量重赋值不附带位置（行 0、列 0、无源码）
+                raise 运行时错误(f"常量 '{name}' 不能被重新赋值", 0, 0, "")
             frame.locals[name] = frame.pop()
         elif op == OpCode.LOAD_NAME:
             name = frame.code.constants[operand]
@@ -229,7 +258,7 @@ class VirtualMachine:
                 if name in self.globals:
                     frame.push(self.globals[name])
                 else:
-                    raise 名称错误(f"变量 '{name}' 未定义")
+                    raise 名称错误(f"变量 '{name}' 未定义", *self._error_position(inst, frame))
         elif op == OpCode.STORE_NAME:
             name = frame.code.constants[operand]
             value = frame.pop()
@@ -240,13 +269,13 @@ class VirtualMachine:
             while scope is not None:
                 if name in scope.locals:
                     if name in scope.constants:
-                        raise 运行时错误(f"常量 '{name}' 不能被重新赋值")
+                        raise 运行时错误(f"常量 '{name}' 不能被重新赋值", 0, 0, "")
                     scope.locals[name] = value
                     break
                 scope = scope.parent
             else:
                 if name in self._global_constants:
-                    raise 运行时错误(f"常量 '{name}' 不能被重新赋值")
+                    raise 运行时错误(f"常量 '{name}' 不能被重新赋值", 0, 0, "")
                 self.globals[name] = value
         elif op in _BINARY_OP_SYMBOLS:
             right, left = frame.pop(), frame.pop()
@@ -325,21 +354,22 @@ class VirtualMachine:
                 if name in obj:
                     frame.push(obj[name])
                 else:
-                    raise 运行时错误(f"字典没有键 '{name}'")
+                    # AST 的成员访问统一报「对象没有属性」，字典缺键不特殊化。
+                    raise 名称错误(f"对象没有属性 '{name}'", *self._error_position(inst, frame))
             elif isinstance(obj, str):
-                frame.push(self._builtin_str_member(obj, name))
+                frame.push(self._builtin_str_member(obj, name, inst, frame))
             elif isinstance(obj, list):
-                frame.push(self._builtin_list_member(obj, name))
+                frame.push(self._builtin_list_member(obj, name, inst, frame))
             elif self._is_enum(obj):
-                frame.push(self._eval_enum_member(obj, name))
+                frame.push(self._eval_enum_member(obj, name, inst, frame))
             elif self._is_enum_variant(obj):
-                frame.push(self._eval_enum_variant_member(obj, name, frame))
+                frame.push(self._eval_enum_variant_member(obj, name, frame, inst))
             elif self._is_delegated_member(obj):
-                frame.push(self._eval_delegated_member(obj, name, frame, inst.line))
+                frame.push(self._eval_delegated_member(obj, name, frame, inst))
             elif hasattr(obj, name):
                 frame.push(getattr(obj, name))
             else:
-                raise 名称错误(f"对象没有属性 '{name}'")
+                raise 名称错误(f"对象没有属性 '{name}'", *self._error_position(inst, frame))
         elif op == OpCode.STORE_ATTR:
             value = frame.pop()
             obj = frame.pop()
@@ -356,19 +386,23 @@ class VirtualMachine:
             # 与 AST 解释器保持一致：仅列表/字典/文本支持索引访问，
             # 元组等其它类型应抛类型错误而非依赖 Python 的 __getitem__。
             if not isinstance(obj, (list, dict, str)):
+                # AST eval_index_access 对此错误不传 source，仅对齐行列。
                 raise 类型错误(
-                    f"类型 '{type(obj).__name__}' 不支持索引访问"
+                    f"类型 '{type(obj).__name__}' 不支持索引访问",
+                    *self._error_position(inst, frame, include_source=False),
                 )
             if isinstance(obj, dict):
                 if index not in obj:
-                    raise 名称错误(f"字典中不存在键 '{index}'")
+                    raise 名称错误(f"字典中不存在键 '{index}'", *self._error_position(inst, frame))
             else:
                 # 与 AST eval_index_access 一致：列表/文本下标先 int()。
                 index = int(index)
                 kind = "列表" if isinstance(obj, list) else "字符串"
                 if index < -len(obj) or index >= len(obj):
+                    # AST 的列表/字符串越界同样不传 source。
                     raise 索引错误(
-                        f"{kind}索引 {index} 超出范围 (长度 {len(obj)})"
+                        f"{kind}索引 {index} 超出范围 (长度 {len(obj)})",
+                        *self._error_position(inst, frame, include_source=False),
                     )
             frame.push(obj[index])
         elif op == OpCode.STORE_INDEX:
@@ -447,7 +481,7 @@ class VirtualMachine:
             from ..concurrency.channels import BufferedChannel, Channel
 
             if not isinstance(channel, (Channel, BufferedChannel)):
-                raise 类型错误("发送操作的目标必须是通道对象")
+                raise 类型错误("发送操作的目标必须是通道对象", *self._error_position(inst, frame))
             channel.send(value)
         elif op == OpCode.RECEIVE_VALUE:
             channel = frame.pop()
@@ -470,7 +504,7 @@ class VirtualMachine:
         elif op == OpCode.STORE_SCOPE_LOCAL:
             name = frame.code.constants[operand]
             if name in frame.constants:
-                raise 运行时错误(f"常量 '{name}' 不能被重新赋值")
+                raise 运行时错误(f"常量 '{name}' 不能被重新赋值", 0, 0, "")
             frame.locals[name] = frame.pop()
         elif op == OpCode.RESTORE_NAME:
             name = frame.code.constants[operand]
@@ -558,7 +592,8 @@ class VirtualMachine:
         elif op == OpCode.RAISE:
             from .exceptions import normalize_raise
 
-            raise normalize_raise(frame.pop(), line=inst.line)
+            line, column, source = self._error_position(inst, frame)
+            raise normalize_raise(frame.pop(), line=line, column=column, source=source)
         elif op == OpCode.END_FINALLY:
             indices = [
                 i for i, h in enumerate(frame.handlers)
@@ -619,7 +654,7 @@ class VirtualMachine:
             return left * right
         if symbol in ("/", "//"):
             if right == 0:
-                raise 运行时错误("除零错误")
+                raise 运行时错误("除零错误", *self._error_position(inst, frame))
             return left / right if symbol == "/" else left // right
         if symbol == "%":
             return left % right
@@ -642,7 +677,8 @@ class VirtualMachine:
                 result = left in right
             except TypeError:
                 raise 类型错误(
-                    f"类型 '{type(right).__name__}' 不支持成员检查"
+                    f"类型 '{type(right).__name__}' 不支持成员检查",
+                    *self._error_position(inst, frame),
                 ) from None
             return result if symbol == "在" else not result
         # JIT 原生代码用符号直译 并且/或者；对齐 AST 的真值语义。
@@ -650,7 +686,7 @@ class VirtualMachine:
             return right if self._is_truthy(left) else left
         if symbol == "or":
             return left if self._is_truthy(left) else right
-        raise 运行时错误(f"未知的运算符: '{symbol}'")
+        raise 运行时错误(f"未知的运算符: '{symbol}'", *self._error_position(inst, frame))
 
     def _exec_delegated_node(self, op: OpCode, inst, frame: Frame) -> None:
         """宏与类型声明复用内嵌 AST 解释器，保留其完整语义。"""
@@ -778,11 +814,12 @@ class VirtualMachine:
 
         return isinstance(obj, (DaoInstance, DaoClass, DaoError, SuperProxy, 道错误))
 
-    def _eval_delegated_member(self, obj, name: str, frame: Frame, line: int):
+    def _eval_delegated_member(self, obj, name: str, frame: Frame, inst=None):
         """OOP 对象的成员访问委托给持有其闭包环境的 AST 解释器。"""
         from ..builtins.oop_types import DaoClass, DaoError, SuperProxy
 
-        node = SimpleNamespace(member=name, line=line, column=0)
+        line, column, _ = self._error_position(inst, frame)
+        node = SimpleNamespace(member=name, line=line, column=column)
         interpreter = self._get_import_interpreter()
         env = self._bridge_environment(frame)
         if isinstance(obj, SuperProxy):
@@ -805,12 +842,15 @@ class VirtualMachine:
         from ..interpreter.statements import DaoEnumVariant
         return isinstance(obj, DaoEnumVariant)
 
-    def _eval_enum_member(self, enum_obj, name: str):
+    def _eval_enum_member(self, enum_obj, name: str, inst=None, frame: Frame | None = None):
         """求值枚举类型的成员：简单变体或带参变体构造器。"""
         from ..interpreter.statements import DaoEnumVariant
 
         if name not in enum_obj.values:
-            raise 运行时错误(f"枚举 '{enum_obj.name}' 中不存在变体 '{name}'")
+            raise 运行时错误(
+                f"枚举 '{enum_obj.name}' 中不存在变体 '{name}'",
+                *self._error_position(inst, frame),
+            )
         if enum_obj.has_variant_params(name):
             return BuiltinFunction(
                 name,
@@ -818,7 +858,9 @@ class VirtualMachine:
             )
         return DaoEnumVariant(enum_obj.name, name)
 
-    def _eval_enum_variant_member(self, variant, name: str, frame: Frame | None = None):
+    def _eval_enum_variant_member(
+        self, variant, name: str, frame: Frame | None = None, inst=None
+    ):
         """求值枚举变体实例：内建字段与按参数名访问的关联值。"""
         if name == "数据":
             return variant.data
@@ -849,7 +891,8 @@ class VirtualMachine:
                     break
 
         raise 运行时错误(
-            f"枚举 '{variant.enum_name}.{variant.variant_name}' 没有属性 '{name}'"
+            f"枚举 '{variant.enum_name}.{variant.variant_name}' 没有属性 '{name}'",
+            *self._error_position(inst, frame),
         )
 
     def _name_defined(self, name: str, frame: Frame) -> bool:
@@ -1026,17 +1069,22 @@ class VirtualMachine:
 
         return False
 
-    @staticmethod
-    def _resolve_builtin_member(methods: dict, name: str, expr_name: str):
+    def _resolve_builtin_member(
+        self, methods: dict, name: str, expr_name: str, inst=None,
+        frame: Frame | None = None,
+    ):
         """解析内置成员：无参属性直接求值，带参方法返回 BuiltinFunction。"""
         if name not in methods:
-            raise 运行时错误(f"{expr_name}没有方法 '{name}'")
+            # AST 的成员访问（表达式层）统一抛名称错误。
+            raise 名称错误(
+                f"{expr_name}没有方法 '{name}'", *self._error_position(inst, frame)
+            )
         result = methods[name]
         if callable(result) and not isinstance(result, BuiltinFunction):
             return result()
         return result
 
-    def _builtin_str_member(self, s: str, name: str):
+    def _builtin_str_member(self, s: str, name: str, inst=None, frame: Frame | None = None):
         methods = {
             "长度": lambda: len(s),
             "大写": lambda: s.upper(),
@@ -1048,9 +1096,9 @@ class VirtualMachine:
             "开头是": BuiltinFunction("开头是", lambda prefix: s.startswith(prefix)),
             "结尾是": BuiltinFunction("结尾是", lambda suffix: s.endswith(suffix)),
         }
-        return self._resolve_builtin_member(methods, name, "文本")
+        return self._resolve_builtin_member(methods, name, "文本", inst, frame)
 
-    def _builtin_list_member(self, lst: list, name: str):
+    def _builtin_list_member(self, lst: list, name: str, inst=None, frame: Frame | None = None):
         methods = {
             "长度": lambda: len(lst),
             "追加": BuiltinFunction("追加", lambda item: lst.append(item) or lst),
@@ -1058,7 +1106,7 @@ class VirtualMachine:
             "插入": BuiltinFunction("插入", lambda i, item: lst.insert(int(i), item) or lst),
             "连接": BuiltinFunction("连接", lambda sep="": sep.join(str(x) for x in lst)),
         }
-        return self._resolve_builtin_member(methods, name, "列表")
+        return self._resolve_builtin_member(methods, name, "列表", inst, frame)
 
     def _call(self, callee, args):
         self._call_depth += 1

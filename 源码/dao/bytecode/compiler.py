@@ -119,10 +119,11 @@ class BytecodeCompiler:
             return True
         return any(getattr(a, "kwargs", None) for a in (stmt.annotations or []))
 
-    def compile(self, program: Program) -> CodeObject:
-        code = CodeObject(name="<module>")
+    def compile(self, program: Program, source: str = "", filename: str = "") -> CodeObject:
+        code = CodeObject(name="<module>", source=source, filename=filename)
         leaves_value = False
         for i, stmt in enumerate(program.statements):
+            code.current_column = getattr(stmt, "column", 0) or 0
             is_last = (i == len(program.statements) - 1)
             if is_last and isinstance(stmt, ExpressionStmt):
                 # 模块最后一个表达式的值作为整个程序的求值结果
@@ -147,6 +148,15 @@ class BytecodeCompiler:
         return code
 
     def _compile_statement(self, stmt, code: CodeObject):
+        """进入语句时按节点列号发射，退出时恢复外层节点的列号。"""
+        previous_column = code.current_column
+        code.current_column = getattr(stmt, "column", 0) or 0
+        try:
+            return self._compile_statement_inner(stmt, code)
+        finally:
+            code.current_column = previous_column
+
+    def _compile_statement_inner(self, stmt, code: CodeObject):
         # 以下语句在 VM 中没有完整原生等价（setter/可见性、常量、生成器、
         # 异步/并行/同步、逻辑块、类型别名等），统一委托 AST 解释器执行。
         if isinstance(stmt, (AssertStmt, DestructureAssign, YieldStmt,
@@ -473,7 +483,7 @@ class BytecodeCompiler:
         code.emit(OpCode.END_FINALLY, line=line)
 
     def _compile_function_decl(self, stmt: FunctionDecl, code: CodeObject):
-        func_code = CodeObject(name=stmt.name)
+        func_code = CodeObject(name=stmt.name, source=code.source, filename=code.filename)
         self._scope_stack.append(CompileScope())
         scope = self._scope_stack[-1]
         for param in stmt.params:
@@ -644,6 +654,15 @@ class BytecodeCompiler:
                 code.emit(OpCode.STORE_NAME, self._add_constant(stmt.target.name, code), line=stmt.line)
 
     def _compile_expression(self, expr: Expression, code: CodeObject):
+        """进入表达式时按节点列号发射，退出时恢复外层节点的列号。"""
+        previous_column = code.current_column
+        code.current_column = getattr(expr, "column", 0) or 0
+        try:
+            return self._compile_expression_inner(expr, code)
+        finally:
+            code.current_column = previous_column
+
+    def _compile_expression_inner(self, expr: Expression, code: CodeObject):
         if isinstance(expr, NumberLiteral):
             idx = self._add_constant(expr.value, code)
             code.emit(OpCode.LOAD_CONST, idx, line=expr.line)
@@ -778,7 +797,8 @@ class BytecodeCompiler:
             self._compile_expression(expr.index, code)
             code.emit(OpCode.LOAD_INDEX, line=expr.line)
         elif isinstance(expr, LambdaExpr):
-            lambda_code = CodeObject(name="<lambda>")
+            lambda_code = CodeObject(name="<lambda>", source=code.source,
+                                     filename=code.filename)
             self._scope_stack.append(CompileScope())
             scope = self._scope_stack[-1]
             for param in expr.params:
