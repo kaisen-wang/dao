@@ -1115,6 +1115,20 @@ class StatementExecutor(LogicExecutor):
 
         self._bind_import(stmt, module_env, env)
 
+    def _bind_import_name(self, env: Environment, name: str, value: object) -> None:
+        """把导入名称绑定到作用域；显式导入可以遮蔽同名内置函数。
+
+        内置函数注册在全局环境中，标准库模块可能导出同名函数（如列表的
+        `追加` 与 `文件.追加`）。导入应能覆盖内置，但用户自己声明的变量
+        仍受重复定义检查保护。
+        """
+        if name in env.values and isinstance(
+            env.values[name], (BuiltinFunction, InterpreterBuiltin)
+        ):
+            env.set(name, value)
+        else:
+            env.define(name, value)
+
     def _bind_wildcard_import(self, module_env: Environment, env: Environment) -> None:
         """通配符导入：把模块的全部可导出名称绑定到当前作用域。"""
         if module_env.exports:
@@ -1132,11 +1146,7 @@ class StatementExecutor(LogicExecutor):
             ]
 
         for name in names:
-            # 当前作用域已有同名定义时保留原值（例如全局内建的“睡眠”），
-            # 避免通配符意外覆盖；父作用域的同名定义则照常遮蔽。
-            if name in env.values:
-                continue
-            env.define(name, module_env.values[name])
+            self._bind_import_name(env, name, module_env.values[name])
 
     def _bind_import(self, stmt, module_env: Environment, env: Environment) -> None:
         if stmt.is_from_import:
@@ -1159,7 +1169,7 @@ class StatementExecutor(LogicExecutor):
                         stmt.column,
                         self.source,
                     )
-                env.define(alias or name, module_env.values[name])
+                self._bind_import_name(env, alias or name, module_env.values[name])
         else:
             alias = stmt.alias or stmt.module_path.split(".")[-1]
             module_dict = {}

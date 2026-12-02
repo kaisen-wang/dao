@@ -136,6 +136,39 @@ def test_exact_import_and_alias_no_regression(tmp_path, monkeypatch):
         run("从 m 导入 x 作为 y\n打印(x)")
 
 
+# ---------- 导入遮蔽同名内置函数 ----------
+
+
+def test_exact_import_overrides_builtin_append(tmp_path):
+    """显式导入可遮蔽全局内置的同名函数（文件.追加 覆盖列表 追加）。"""
+    target = tmp_path / "out.txt"
+    target.write_text("原", encoding="utf-8")
+    ast = parse(
+        "从 文件 导入 逐行读取, 追加\n"
+        f'追加("{target.as_posix()}", "新")\n'
+    )
+    Interpreter().execute(ast)
+    assert target.read_text(encoding="utf-8") == "原新"
+
+
+def test_wildcard_import_overrides_builtin_append(tmp_path):
+    """通配符导入同样能遮蔽全局内置的同名函数。"""
+    target = tmp_path / "out.txt"
+    target.write_text("原", encoding="utf-8")
+    ast = parse(
+        "从 文件 导入 *\n"
+        f'追加("{target.as_posix()}", "新")\n'
+    )
+    Interpreter().execute(ast)
+    assert target.read_text(encoding="utf-8") == "原新"
+
+
+def test_import_still_rejects_duplicate_user_variable():
+    """用户自己声明的变量仍受重复定义保护，不会被导入静默覆盖。"""
+    with pytest.raises(运行时错误, match="已经被定义过了"):
+        run("定义 追加 = 1\n从 文件 导入 追加")
+
+
 # ---------- 关键字模块名 ----------
 
 
