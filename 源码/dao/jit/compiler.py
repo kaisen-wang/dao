@@ -63,6 +63,8 @@ class JitCompiler:
             upvalue_names=list(code.upvalue_names),
             child_codes=list(code.child_codes),
             stack_size=code.stack_size,
+            source=code.source,
+            filename=code.filename,
         )
 
 

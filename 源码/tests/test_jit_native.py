@@ -171,12 +171,14 @@ class TestJitNative:
         assert vm._jit_compiler.total_deopts() == 3
         assert all(vm._jit_compiler.get_native(k) is None for k in function_keys(vm))
 
-    def test_same_named_functions_do_not_pollute(self):
+    def test_distinct_functions_with_same_shape_do_not_pollute(self):
+        # AST 语义禁止同名函数重复声明，这里改用不同名字但相同结构验证
+        # JIT 以 CodeObject 身份为键，不会互相污染。
         source = (
-            "函数 f(x)\n    返回 x + 1\n"
-            "定义 a = f(1) + f(2)\n"
-            "函数 f(x)\n    返回 x * 10\n"
-            "定义 b = f(2) + f(3)\n"
+            "函数 f1(x)\n    返回 x + 1\n"
+            "定义 a = f1(1) + f1(2)\n"
+            "函数 f2(x)\n    返回 x * 10\n"
+            "定义 b = f2(2) + f2(3)\n"
             "a + b"
         )
         expected, _ = run_vm(source)

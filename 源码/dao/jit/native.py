@@ -9,7 +9,7 @@
 from itertools import pairwise
 
 from ..bytecode.opcodes import OpCode
-from ..errors import 运行时错误
+from ..errors import 名称错误, 运行时错误
 
 _MISSING = object()
 
@@ -28,13 +28,13 @@ class _Deopt(Exception):
     """内部信号：专用代码不再适用于当前运行时状态，需要去优化。"""
 
 
-def _load_local(local_map, name):
+def _load_local(local_map, name, line=0, column=0, source=""):
     if name in local_map:
         return local_map[name]
-    raise 运行时错误(f"未定义的变量 '{name}'")
+    raise 名称错误(f"变量 '{name}' 未定义", line, column, source)
 
 
-def _load_name(frame, global_map, name):
+def _load_name(frame, global_map, name, line=0, column=0, source=""):
     scope = frame
     while scope is not None:
         if name in scope.locals:
@@ -42,7 +42,7 @@ def _load_name(frame, global_map, name):
         scope = scope.parent
     if name in global_map:
         return global_map[name]
-    raise 运行时错误(f"未定义的变量 '{name}'")
+    raise 名称错误(f"变量 '{name}' 未定义", line, column, source)
 
 
 def _store_name(frame, global_map, name, value):
@@ -217,11 +217,24 @@ class NativeCodegen:
         if op == OpCode.LOAD_CONST:
             return [f"st.append(consts[{operand}])"], False
         if op == OpCode.LOAD_LOCAL:
-            return [f"st.append(_load_local(L, names[{operand}]))"], False
+            return [(
+                f"st.append(_load_local(L, names[{operand}], {inst.line}, "
+                f"{getattr(inst, 'column', 0)}, vm.source))"
+            )], False
         if op == OpCode.STORE_LOCAL:
+            if getattr(inst, "define", False):
+                # 声明语句需按 AST Environment.define 拒绝重名（含内置名遮蔽）
+                return [
+                    (f"vm._check_define_local(frame, L, G, names[{operand}], "
+                     f"{self.code.name.startswith('<module>')})"),
+                    f"L[names[{operand}]] = st.pop()",
+                ], False
             return [f"L[names[{operand}]] = st.pop()"], False
         if op == OpCode.LOAD_NAME:
-            return [f"st.append(_load_name(frame, G, consts[{operand}]))"], False
+            return [(
+                f"st.append(_load_name(frame, G, consts[{operand}], {inst.line}, "
+                f"{getattr(inst, 'column', 0)}, vm.source))"
+            )], False
         if op == OpCode.STORE_NAME:
             return [
                 f"_store_name(frame, G, consts[{operand}], st.pop())"
@@ -231,7 +244,8 @@ class NativeCodegen:
             return [
                 "_b = st.pop()",
                 "_a = st.pop()",
-                f"st.append(vm._binary_op({symbol!r}, _a, _b, {inst.line}))",
+                (f"st.append(vm._binary_op({symbol!r}, _a, _b, {inst.line}, "
+                 f"{getattr(inst, 'column', 0)}))"),
             ], False
         if op == OpCode.UNARY_NEGATIVE:
             return ["st.append(-st.pop())"], False
@@ -253,7 +267,7 @@ class NativeCodegen:
             else:
                 lines.append("_args = []")
             lines.append("_callee = st.pop()")
-            lines.append("st.append(vm._call(_callee, _args))")
+            lines.append(f"st.append(vm._call(_callee, _args, {inst.line}))")
             return lines, False
         if op == OpCode.RETURN_VALUE:
             # VM 的 _execute_frame 把 None 视为“本条指令没有返回值”，会继续
