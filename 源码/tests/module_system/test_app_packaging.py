@@ -105,6 +105,32 @@ class TestBuildApp:
             "README.md",
         } <= names
 
+    def test_生成归档含显式声明的资源(self, tmp_path):
+        project = make_app_project(tmp_path)
+        config = (project / CONFIG_FILENAME).read_text(encoding="utf-8")
+        (project / CONFIG_FILENAME).write_text(
+            config + "\n资源\n    静态/首页.html\n", encoding="utf-8"
+        )
+        (project / "静态").mkdir()
+        (project / "静态" / "首页.html").write_text("index", encoding="utf-8")
+
+        archive_path = build_app(str(project))
+
+        with zipfile.ZipFile(archive_path) as zf:
+            names = set(zf.namelist())
+        assert "静态/首页.html" in names
+
+    def test_依赖包中的资源一并打入应用(self, tmp_path):
+        project = make_app_project(tmp_path)
+        dep = project / "道包" / "数学库"
+        (dep / "配置.json").write_text("{}", encoding="utf-8")
+
+        archive_path = build_app(str(project))
+
+        with zipfile.ZipFile(archive_path) as zf:
+            names = set(zf.namelist())
+        assert "道包/数学库/配置.json" in names
+
     def test_不携带依赖(self, tmp_path):
         project = make_app_project(tmp_path)
         archive_path = build_app(str(project), include_deps=False)

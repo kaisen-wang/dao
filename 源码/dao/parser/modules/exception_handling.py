@@ -73,15 +73,10 @@ class ExceptionHandlingParser:
         condition = None
         message = None
 
-        # 尝试解析断言条件
-        if self.current.type == TokenType.标识符 and self.peek().type == TokenType.等于:
-            # 简单的断言表达式： 变量 = 表达式
-            var_token = self.advance()
-            self.advance()  # 消费 等于
-            condition = self.parse_expression()
-        else:
-            # 普通的断言表达式
-            condition = self.parse_expression()
+        # 断言条件始终是普通表达式。
+        # 旧实现把「标识符 == 表达式」误判成赋值特例，导致 `断言 x == 2`
+        # 只解析右值 2（恒为真）；比较运算必须交给统一的表达式解析器。
+        condition = self.parse_expression()
 
         if self.match(TokenType.逗号):
             message = self.parse_expression()

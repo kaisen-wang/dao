@@ -211,6 +211,20 @@ class TestPackageConfig:
         assert config.dev_dependencies[0].name == "测试框架"
         assert config.dev_dependencies[0].is_dev is True
 
+    def test_parse_with_resources(self):
+        content = """名称 我的项目
+版本 1.0.0
+入口 主程序
+
+资源
+    静态/*
+    模板/邮件.html
+    配置.json"""
+        config = PackageConfig.parse(content)
+        assert config.resources == ["静态/*", "模板/邮件.html", "配置.json"]
+        rendered = str(config)
+        assert "资源\n    静态/*\n    模板/邮件.html\n    配置.json" in rendered
+
     def test_parse_with_comments(self):
         content = """// 这是注释
 名称 我的项目

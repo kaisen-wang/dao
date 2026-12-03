@@ -225,6 +225,9 @@ class StatementExecutor(LogicExecutor):
         """
         source = getattr(self, "source", "")
         annotations = annotations or []
+        # 按应用顺序（自下而上）收集完整元数据，末尾反转回书写顺序。
+        # __注解__ 保持旧行为只存名字；__注解详情__ 供内置函数 取注解 读取。
+        元数据 = []
         for annotation in reversed(annotations):
             name = annotation.name
             line = getattr(annotation, "line", 0)
@@ -261,13 +264,17 @@ class StatementExecutor(LogicExecutor):
             result = self.call_function(callee, [target] + args, kwargs)
             if result is not None:
                 target = result
+            元数据.append({"名称": name, "参数": args, "关键字参数": kwargs})
 
         # 元数据写入：数值/文本等常量对象不支持写属性，按规格静默跳过即可。
         if annotations:
             try:
-                # noqa: B010 - 属性名来自固定的元数据键，用 setattr 只为统一容错路径
-                setattr(target, "__注解__", [a.name for a in annotations])
-            except Exception:  # noqa: S110 - 规格要求写入失败时静默跳过
+                setattr(target, "__注解__", [a.name for a in annotations])  # noqa: B010
+            except Exception:  # noqa: BLE001, S110 - 规格要求写入失败时静默跳过
+                pass
+            try:
+                setattr(target, "__注解详情__", list(reversed(元数据)))  # noqa: B010
+            except Exception:  # noqa: BLE001, S110 - 同上，写入失败不影响主流程
                 pass
 
         return target

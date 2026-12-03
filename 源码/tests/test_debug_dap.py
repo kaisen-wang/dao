@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import time
 from io import BytesIO
+from types import SimpleNamespace
 
 import pytest
 
@@ -22,6 +23,7 @@ from dao.debug.dap import (
     编码消息,
     解码消息,
 )
+from dao.environment import Environment
 
 程序源码 = "定义 a = 1\n打印(a)\n定义 b = a + 2\n打印(b)\n"
 函数源码 = "函数 加一(x)\n    返回 x + 1\n定义 a = 2\n定义 b = 加一(a)\n打印(b)\n"
@@ -377,6 +379,22 @@ def test_disconnect释放暂停的程序(新建适配器, tmp_path):
     assert 适配器.已连接 is False
     适配器.执行线程.join(timeout=3)
     assert not 适配器.执行线程.is_alive()
+
+
+def test_断开后暂停于不等待恢复信号(新建适配器):
+    """回归：disconnect 与 _暂停于 的 clear() 竞态不能让调试线程永久阻塞。"""
+    适配器 = 新建适配器()
+    适配器.已连接 = False
+    事件 = SimpleNamespace(
+        调用栈=[], 文件="demo.道", 行号=1, 列号=1, 环境=Environment()
+    )
+
+    开始 = time.monotonic()
+    适配器._暂停于(事件, "breakpoint")
+    耗时 = time.monotonic() - 开始
+
+    assert 适配器.暂停事件 is 事件
+    assert 耗时 < 0.5  # 未进入 恢复事件.wait() 的永久阻塞
 
 
 def test_noDebug模式不暂停直接结束(新建适配器, tmp_path):

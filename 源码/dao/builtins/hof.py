@@ -6,7 +6,7 @@
 这些函数接受用户自定义函数作为参数，需要通过解释器来调用它们。
 """
 
-from .callables import InterpreterBuiltin, CurriedFunction, DaoCallable
+from .callables import CurriedFunction, DaoCallable, InterpreterBuiltin
 
 
 def _hof_柯里化(interpreter, func):
@@ -186,8 +186,8 @@ def _hof_取(interpreter, stream, n):
 # ========================================================
 
 def get_interpreter_builtins() -> dict[str, InterpreterBuiltin]:
-    """返回所有需要解释器引用的高阶内置函数"""
-    return {
+    """返回所有需要解释器引用的高阶与自省内置函数"""
+    函数表 = {
         "映射": InterpreterBuiltin("映射", _hof_映射, 2),
         "筛选": InterpreterBuiltin("筛选", _hof_筛选, 2),
         "折叠": InterpreterBuiltin("折叠", _hof_折叠, 3),
@@ -204,3 +204,10 @@ def get_interpreter_builtins() -> dict[str, InterpreterBuiltin]:
         "组合": InterpreterBuiltin("组合", _hof_组合),
         "管道组合": InterpreterBuiltin("管道组合", _hof_管道组合),
     }
+    # 惰性导入避免 builtins 包初始化时的循环依赖
+    from .introspection import get_introspection_builtins
+    from .runtime import get_runtime_builtins
+
+    函数表.update(get_introspection_builtins())
+    函数表.update(get_runtime_builtins())
+    return 函数表

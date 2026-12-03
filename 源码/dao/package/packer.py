@@ -7,6 +7,7 @@
     子目录/工具.道
     README.md        （可选）
     LICENSE          （可选）
+    资源/配置.json    （可选，由「资源」段显式声明的非 .道 文件）
 
 打包产物可直接用 ``dao install 包.道包`` 安装到当前项目的 ``道包/``
 目录，或加 ``--global`` 安装到 ``~/.道/包/``。安装后的目录结构与
@@ -88,9 +89,65 @@ def _archive_name(config: PackageConfig) -> str:
     return f"{config.name}-{config.version}{PACKAGE_SUFFIX}"
 
 
-def collect_source_files(project_dir: str) -> list[tuple[Path, str]]:
+def _校验资源模式(pattern: str) -> str:
+    """校验 ``道.配置`` 中「资源」项的路径安全性，返回规范化模式。"""
+    if not isinstance(pattern, str) or not pattern.strip():
+        raise ValueError("「资源」配置项不能为空")
+    规范化 = pattern.strip().replace("\\", "/")
+    段列表 = 规范化.split("/")
+    if (
+        规范化.startswith("/")
+        or ".." in 段列表
+        or ":" in 规范化
+        or any(not 段 for 段 in 段列表)
+    ):
+        raise ValueError(f"资源路径不安全：{pattern}")
+    return 规范化
+
+
+def _在排除目录中(rel: str) -> bool:
+    return any(
+        段 in EXCLUDED_DIRS or 段.startswith(".")
+        for 段 in rel.split("/")[:-1]
+    )
+
+
+def _收集资源文件(project: Path, resources: list[str] | None) -> list[tuple[Path, str]]:
+    """收集显式声明的非 ``.道`` 资源文件。"""
+    result: list[tuple[Path, str]] = []
+    for 模式 in resources or []:
+        规范化 = _校验资源模式(模式)
+        if any(字符 in 规范化 for 字符 in "*?["):
+            候选 = [path for path in project.glob(规范化) if path.is_file()]
+        else:
+            path = project / 规范化
+            if path.is_dir():
+                候选 = [item for item in path.rglob("*") if item.is_file()]
+            elif path.is_file():
+                候选 = [path]
+            else:
+                raise ValueError(f"资源文件不存在：{模式}")
+
+        for path in 候选:
+            rel = path.relative_to(project).as_posix()
+            if _在排除目录中(rel):
+                continue
+            if path.suffix in (PACKAGE_SUFFIX, ".道应用"):
+                continue
+            if not path.resolve().is_relative_to(project):
+                raise ValueError(f"资源文件指向项目外部：{模式}")
+            result.append((path, rel))
+    return result
+
+
+def collect_source_files(
+    project_dir: str,
+    resources: list[str] | None = None,
+) -> list[tuple[Path, str]]:
     """收集应进入依赖包的文件。
 
+    :param project_dir: 项目根目录
+    :param resources: ``道.配置`` 中「资源」段声明的非 ``.道`` 文件路径
     :return: ``(绝对路径, 归档内相对路径)`` 列表，按相对路径排序
     """
     project = Path(project_dir).resolve()
@@ -113,8 +170,11 @@ def collect_source_files(project_dir: str) -> list[tuple[Path, str]]:
             ):
                 result.append((path, rel))
 
-    result.sort(key=lambda item: item[1])
-    return result
+    result.extend(_收集资源文件(project, resources))
+
+    # 同一相对路径只保留一份，保持按归档路径排序
+    去重 = {rel: path for path, rel in result}
+    return [(去重[rel], rel) for rel in sorted(去重)]
 
 
 def pack_project(project_dir: str, output: str | None = None) -> str:
@@ -133,7 +193,7 @@ def pack_project(project_dir: str, output: str | None = None) -> str:
     config = PackageConfig.from_file(str(config_path))
     _validate_config(config)
 
-    files = collect_source_files(str(project))
+    files = collect_source_files(str(project), config.resources)
     if not any(rel.endswith(".道") for _, rel in files):
         raise ValueError(f"项目 '{project}' 中没有可打包的 .道 源文件")
 

@@ -542,7 +542,10 @@ class DAP适配器:
 
     def _处理disconnect(self, 请求: dict) -> None:
         self.发送响应(请求)
-        self.已连接 = False
+        # 与 _暂停于 共用状态锁：避免 disconnect 先 set 恢复事件、
+        # 随后被 _暂停于 的 clear() 抹掉，导致调试线程永久阻塞。
+        with self._状态锁:
+            self.已连接 = False
         self.恢复事件.set()
 
     # ---------------- 执行与暂停 ----------------
@@ -634,7 +637,11 @@ class DAP适配器:
             self.暂停事件 = 事件
             self.停止原因 = 原因
             self._刷新帧与变量(事件)
-        self.恢复事件.clear()
+            # 若客户端已在同一时刻断开，跳过 clear/wait，直接继续执行。
+            # 锁内检查与 disconnect 的锁内赋值互斥，消除 clear() 抹掉唤醒的竞态。
+            if not self.已连接:
+                return 调试指令.继续
+            self.恢复事件.clear()
         self.发送事件(
             "stopped",
             {

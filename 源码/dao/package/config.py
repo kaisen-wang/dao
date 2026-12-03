@@ -72,6 +72,8 @@ class PackageConfig:
     dao_version: VersionConstraint | None = None
     dependencies: list[Dependency] = field(default_factory=list)
     dev_dependencies: list[Dependency] = field(default_factory=list)
+    # 需要随 .道包 / .道应用 分发的非 .道 文件（相对项目根的路径或 glob）
+    resources: list[str] = field(default_factory=list)
 
     @classmethod
     def parse(cls, content: str) -> PackageConfig:
@@ -84,8 +86,12 @@ class PackageConfig:
             if not line or line.startswith("//"):
                 continue
 
-            if line in ("依赖", "开发依赖"):
-                current_section = "dev_deps" if line == "开发依赖" else "deps"
+            if line in ("依赖", "开发依赖", "资源"):
+                current_section = (
+                    "resources" if line == "资源"
+                    else "dev_deps" if line == "开发依赖"
+                    else "deps"
+                )
                 continue
 
             if current_section is None:
@@ -113,6 +119,8 @@ class PackageConfig:
             elif current_section == "dev_deps":
                 dep = Dependency.parse(line, is_dev=True)
                 config.dev_dependencies.append(dep)
+            elif current_section == "resources":
+                config.resources.append(line)
 
         return config
 
@@ -144,4 +152,8 @@ class PackageConfig:
             lines.append("开发依赖")
             for dep in self.dev_dependencies:
                 lines.append(f"    {dep}")
+        if self.resources:
+            lines.append("资源")
+            for resource in self.resources:
+                lines.append(f"    {resource}")
         return "\n".join(lines)

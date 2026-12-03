@@ -3,15 +3,17 @@
 =========
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 import pytest
+
+from dao.errors import 名称错误, 断言失败, 运行时错误
+from dao.interpreter import Interpreter
 from dao.lexer import Lexer
 from dao.parser import Parser
-from dao.interpreter import Interpreter
-from dao.errors import 运行时错误, 名称错误
 
 
 def run(source: str) -> object:
@@ -271,6 +273,26 @@ class TestInterpreterErrorHandling:
         output = capture_output(source)
         lines = output.strip().splitlines()
         assert "测试消息" in lines[0]
+
+
+class TestAssertComparisons:
+    """断言条件中的比较表达式必须被真实求值（回归：旧版把 == 当赋值）。"""
+
+    def test_assert_equal_passes(self):
+        run('定义 x = 2\n断言 x == 2\n')
+
+    def test_assert_equal_fails_when_false(self):
+        with pytest.raises(断言失败):
+            run('定义 x = 1\n断言 x == 2\n')
+
+    def test_assert_not_equal_fails_when_false(self):
+        with pytest.raises(断言失败):
+            run('定义 x = 1\n断言 x != 1\n')
+
+    def test_assert_comparison_with_message(self):
+        with pytest.raises(断言失败) as exc:
+            run('定义 x = 1\n断言 x == 2, "数值不相等"\n')
+        assert "数值不相等" in str(exc.value)
 
 
 class TestSpreadOperator:

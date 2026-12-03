@@ -45,12 +45,16 @@ def test_collect_builtins():
 
 
 def test_collect_hof():
-    """高阶内置函数：数量与关键函数。"""
+    """高阶内置函数：数量与关键函数（含 2026-12-03 新增自省/运行时原语）。"""
     module = collect_hof()
     assert module.title == "高阶内置函数"
-    assert len(module.functions) == 15
+    assert len(module.functions) == 26
     names = {func.name for func in module.functions}
     assert {"映射", "筛选", "折叠", "柯里化", "组合", "管道组合"} <= names
+    assert {
+        "取注解", "取方法列表", "取属性列表", "取类名", "取函数参数", "调用方法",
+        "载入模块", "重载模块", "字节转文本", "注册退出回调", "触发退出回调",
+    } <= names
     assert all(isinstance(func, FunctionDoc) for func in module.functions)
 
 

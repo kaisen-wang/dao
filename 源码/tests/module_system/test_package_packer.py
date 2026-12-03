@@ -106,6 +106,66 @@ class TestPackProject:
         with pytest.raises(ValueError):
             pack_project(str(tmp_path))
 
+    def test_打包显式声明的资源文件(self, tmp_path):
+        project = make_package_project(tmp_path)
+        config = (project / CONFIG_FILENAME).read_text(encoding="utf-8")
+        (project / CONFIG_FILENAME).write_text(
+            config + "\n资源\n    静态/*\n    配置.json\n", encoding="utf-8"
+        )
+        (project / "静态").mkdir()
+        (project / "静态" / "首页.html").write_text("index", encoding="utf-8")
+        (project / "配置.json").write_text("{}", encoding="utf-8")
+        (project / "密钥.txt").write_text("secret", encoding="utf-8")
+
+        archive_path = pack_project(str(project))
+
+        with zipfile.ZipFile(archive_path) as zf:
+            names = set(zf.namelist())
+        assert {"静态/首页.html", "配置.json"} <= names
+        assert "密钥.txt" not in names
+
+    def test_资源目录递归并排除缓存与隐藏目录(self, tmp_path):
+        project = make_package_project(tmp_path)
+        config = (project / CONFIG_FILENAME).read_text(encoding="utf-8")
+        (project / CONFIG_FILENAME).write_text(
+            config + "\n资源\n    静态\n", encoding="utf-8"
+        )
+        (project / "静态" / "css").mkdir(parents=True)
+        (project / "静态" / "__pycache__").mkdir()
+        (project / "静态" / ".隐藏").mkdir()
+        (project / "静态" / "css" / "样式.css").write_text("body{}", encoding="utf-8")
+        (project / "静态" / "__pycache__" / "缓存.txt").write_text("x", encoding="utf-8")
+        (project / "静态" / ".隐藏" / "密钥.txt").write_text("x", encoding="utf-8")
+
+        archive_path = pack_project(str(project))
+
+        with zipfile.ZipFile(archive_path) as zf:
+            names = set(zf.namelist())
+        assert "静态/css/样式.css" in names
+        assert "静态/__pycache__/缓存.txt" not in names
+        assert "静态/.隐藏/密钥.txt" not in names
+
+    @pytest.mark.parametrize("pattern", ["../密钥.txt", "/tmp/密钥.txt", "C:/密钥.txt"])
+    def test_资源路径不安全报错(self, tmp_path, pattern):
+        project = make_package_project(tmp_path)
+        config = (project / CONFIG_FILENAME).read_text(encoding="utf-8")
+        (project / CONFIG_FILENAME).write_text(
+            config + f"\n资源\n    {pattern}\n", encoding="utf-8"
+        )
+
+        with pytest.raises(ValueError, match="不安全"):
+            pack_project(str(project))
+
+    def test_资源文件不存在报错(self, tmp_path):
+        project = make_package_project(tmp_path)
+        config = (project / CONFIG_FILENAME).read_text(encoding="utf-8")
+        (project / CONFIG_FILENAME).write_text(
+            config + "\n资源\n    不存在.json\n", encoding="utf-8"
+        )
+
+        with pytest.raises(ValueError, match="资源文件不存在"):
+            pack_project(str(project))
+
     def test_没有源文件报错(self, tmp_path):
         (tmp_path / CONFIG_FILENAME).write_text(
             "名称 空包\n版本 1.0.0\n", encoding="utf-8"
@@ -151,6 +211,21 @@ class TestInspectPackage:
 
 
 class TestInstallPackage:
+    def test_安装后保留资源文件(self, tmp_path):
+        project = make_package_project(tmp_path)
+        config = (project / CONFIG_FILENAME).read_text(encoding="utf-8")
+        (project / CONFIG_FILENAME).write_text(
+            config + "\n资源\n    配置.json\n", encoding="utf-8"
+        )
+        (project / "配置.json").write_text('{"端口": 8080}', encoding="utf-8")
+        archive_path = pack_project(str(project))
+
+        app = tmp_path / "应用"
+        app.mkdir()
+        target = Path(install_package(archive_path, str(app)))
+
+        assert (target / "配置.json").read_text(encoding="utf-8") == '{"端口": 8080}'
+
     def test_安装到本地道包目录(self, tmp_path):
         project = make_package_project(tmp_path)
         archive_path = pack_project(str(project))

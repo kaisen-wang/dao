@@ -10,7 +10,8 @@
     应用.配置          （应用清单：名称、版本、入口、道版本）
     道.配置            （原项目配置）
     主程序.道          （项目源码，保持相对目录结构）
-    道包/<包名>/...    （已安装的依赖，保持目录结构）
+    道包/<包名>/...    （已安装的依赖，含其声明的资源文件）
+    资源/配置.json     （可选，由「资源」段显式声明的非 .道 文件）
 """
 
 from __future__ import annotations
@@ -24,7 +25,8 @@ from pathlib import Path
 from .config import PackageConfig, VersionConstraint, resolve_entry_path
 from .packer import (
     CONFIG_FILENAME,
-    ROOT_DOCS,
+    EXCLUDED_DIRS,
+    PACKAGE_SUFFIX,
     _validate_config,
     check_dao_version,
     collect_source_files,
@@ -145,7 +147,7 @@ def build_app(
     if not entry_path.is_file():
         raise ValueError(f"入口文件不存在：{entry_path}")
 
-    files = collect_source_files(str(project))
+    files = collect_source_files(str(project), config.resources)
     if not any(rel.endswith(".道") for _, rel in files):
         raise ValueError(f"项目 '{project}' 中没有可打包的 .道 源文件")
 
@@ -155,8 +157,16 @@ def build_app(
             for path in sorted(dep_root.rglob("*")):
                 if not path.is_file():
                     continue
-                if path.suffix == ".道" or path.name in (CONFIG_FILENAME, *ROOT_DOCS):
-                    files.append((path, path.relative_to(project).as_posix()))
+                rel = path.relative_to(project).as_posix()
+                # 已安装依赖里保留其全部随包文件（含显式声明的资源），
+                # 但排除缓存目录与归档产物。道包/ 本身是依赖根目录，不参与排除判断。
+                段列表 = rel.split("/")
+                目录段 = 段列表[1:-1] if 段列表[0] == DEPENDENCY_DIR else 段列表[:-1]
+                if any(段 in EXCLUDED_DIRS or 段.startswith(".") for 段 in 目录段):
+                    continue
+                if path.suffix in (PACKAGE_SUFFIX, APP_SUFFIX):
+                    continue
+                files.append((path, rel))
 
     # 同一相对路径只保留一份
     unique: list[tuple[Path, str]] = []
