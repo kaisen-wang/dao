@@ -2,7 +2,7 @@
 
 from ...ast_nodes import ExportStmt, ImportStmt
 from ...errors import 语法错误
-from ...tokens import TokenType
+from ...tokens import KEYWORDS, TokenType
 
 
 class ModuleSystemParser:
@@ -20,6 +20,13 @@ class ModuleSystemParser:
     def _expect_module_name(self, message: str) -> str:
         """解析模块路径的一段：允许标识符或上下文关键字（如 异步）。"""
         return self.expect_identifier_or_keyword(message).value
+
+    def _expect_import_name(self, message):
+        """解析导入名称：允许标识符，也允许保留字 token 作为注解名。"""
+        token = self.current
+        if token.type == TokenType.标识符 or token.value in KEYWORDS:
+            return self.advance()
+        raise 语法错误(message, token.line, token.column, self.source)
 
     def parse_export_stmt(self) -> ExportStmt:
         """解析导出语句：导出 名称1, 名称2, ..."""
@@ -64,7 +71,7 @@ class ModuleSystemParser:
                 if self.current.type in (TokenType.逗号, TokenType.作为):
                     raise self._通配符混用错误()
             else:
-                name_token = self.expect(TokenType.标识符, "导入语句需要名称")
+                name_token = self._expect_import_name("导入语句需要名称")
                 alias = None
                 if self.match(TokenType.作为):
                     alias_token = self.expect(TokenType.标识符, "'作为' 后需要别名")
@@ -74,7 +81,7 @@ class ModuleSystemParser:
                 while self.match(TokenType.逗号):
                     if self.current.type == TokenType.乘:
                         raise self._通配符混用错误()
-                    name_token = self.expect(TokenType.标识符, "期望导入的名称")
+                    name_token = self._expect_import_name("期望导入的名称")
                     alias = None
                     if self.match(TokenType.作为):
                         alias_token = self.expect(TokenType.标识符, "'作为' 后需要别名")

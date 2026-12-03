@@ -1,5 +1,6 @@
 import http.server
 import json
+import sys
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -22,6 +23,35 @@ def _解析JSON文本(文本, 来源):
         return json.loads(文本)
     except (ValueError, TypeError) as e:
         raise 运行时错误(f"{来源}不是有效的JSON格式，无法解析: {e}")
+
+
+def _安全编码响应头(键, 值):
+    """把自定义响应头转成可被 http.server.send_header 安全写出的文本。
+
+    http.server.send_header 内部用 latin-1 编码写出整行，非 latin-1 字符会
+    抛 UnicodeEncodeError 并被兜底成 500。这里提前做安全编码：
+    - 头名必须是 ASCII（HTTP 规范），否则跳过并用「错误输出」写中文提示；
+    - 值可 latin-1 编码时原样发送；否则用 UTF-8 字节的百分号编码转成 ASCII
+      字符串再发送，保证 send_header 不会抛异常。
+
+    返回 (键文本, 值文本)；返回 None 表示该头应被跳过。
+    """
+    键文本 = str(键)
+    try:
+        键文本.encode("ascii")
+    except UnicodeEncodeError:
+        # 「错误输出」语义：把中文提示写到标准错误流，不中断响应。
+        sys.stderr.write(f"警告：响应头名称必须是 ASCII 字符，已跳过非 ASCII 头名：{键文本}\n")
+        sys.stderr.flush()
+        return None
+
+    值文本 = str(值)
+    try:
+        值文本.encode("latin-1")
+    except UnicodeEncodeError:
+        # quote 默认按 UTF-8 编码，safe="" 使所有非 ASCII 字节都变成 %XX。
+        值文本 = urllib.parse.quote(值文本, safe="")
+    return 键文本, 值文本
 
 
 class DaoHttpResponse:
@@ -184,6 +214,25 @@ class DaoHttpServer:
                             body_out = json.dumps(content, ensure_ascii=False).encode("utf-8")
                         self.send_response(status_code)
                         self.send_header("Content-Type", content_type)
+                        # handler 可通过「请求头」字典声明自定义响应头，兼容「响应头」备选键。
+                        # 跳过空键/None 值以及须统一处理的 Content-Length / Content-Type，
+                        # 避免重复头或与自动计算的长度冲突。非字典值沿用既有行为。
+                        自定义头 = result.get("请求头", result.get("响应头", {}))
+                        if isinstance(自定义头, dict):
+                            for 键, 值 in 自定义头.items():
+                                if 键 is None or 值 is None:
+                                    continue
+                                键文本 = str(键)
+                                if 键文本.strip() == "" or 键文本.lower() in (
+                                    "content-length", "content-type"
+                                ):
+                                    continue
+                                # 安全编码：非 ASCII 头名跳过，非 latin-1 值转百分号编码，
+                                # 避免 send_header 抛 UnicodeEncodeError 兜底成 500。
+                                安全头 = _安全编码响应头(键文本, 值)
+                                if 安全头 is None:
+                                    continue
+                                self.send_header(*安全头)
                         self.end_headers()
                         self.wfile.write(body_out)
                     else:

@@ -1,0 +1,71 @@
+// 道启 Web · 渲染
+// 统一响应字典：{"状态码": ..., "内容": ..., "内容类型": ..., "请求头": {}}。
+// 注意：底层 DaoHttpServer 只读前三个键，不支持自定义响应头；
+// 请求头 一期只是框架内部保留字段，返回给客户端不会生效。
+
+从 编码 导入 JSON
+从 文件 导入 读取, 存在
+从 路径 导入 取扩展名
+
+定义 JSON类型 = "application/json; charset=utf-8"
+定义 文本类型 = "text/plain; charset=utf-8"
+定义 HTML类型 = "text/html; charset=utf-8"
+
+定义 文件类型表 = {
+    ".html": "text/html; charset=utf-8",
+    ".htm": "text/html; charset=utf-8",
+    ".txt": "text/plain; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".xml": "application/xml; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".gif": "image/gif",
+    ".ico": "image/x-icon"
+}
+
+// 所有响应构造的统一出口。
+函数 标准响应(状态码, 内容, 内容类型, 请求头={})
+    返回 {"状态码": 状态码, "内容": 内容, "内容类型": 内容类型, "请求头": 请求头}
+
+// 非字符串内容交给 JSON.编码；已是文本的按原文作为响应体。
+函数 响应JSON(数据, 状态码=200)
+    定义 内容 = 数据
+    如果 取类型(数据) != "文本"
+        内容 = JSON.编码(数据)
+    返回 标准响应(状态码, 内容, JSON类型)
+
+函数 响应文本(文本, 状态码=200)
+    返回 标准响应(状态码, 文本, 文本类型)
+
+函数 响应HTML(文本, 状态码=200)
+    返回 标准响应(状态码, 文本, HTML类型)
+
+// 302 与 Location 请求头；请求头一期不生效，底层服务器只发送状态码与正文。
+函数 响应重定向(地址)
+    返回 {
+        "状态码": 302,
+        "内容": 地址,
+        "内容类型": 文本类型,
+        "请求头": {"Location": 地址}
+    }
+
+// 文件不存在返回 404；扩展名决定内容类型，未知扩展名用 octet-stream。
+函数 响应文件(路径)
+    如果 存在(路径) == 假
+        返回 标准响应(404, "文件未找到", 文本类型)
+    定义 内容 = ""
+    尝试
+        内容 = 读取(路径)
+    捕获 错误
+        返回 标准响应(500, "读取文件失败: " + 文本(错误), 文本类型)
+    定义 扩展 = 取扩展名(路径)
+    定义 内容类型值 = "application/octet-stream"
+    如果 包含(文件类型表, 扩展)
+        内容类型值 = 文件类型表[扩展]
+    返回 标准响应(200, 内容, 内容类型值)
+
+导出 标准响应, 响应JSON, 响应文本, 响应HTML, 响应重定向, 响应文件

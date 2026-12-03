@@ -1,0 +1,10 @@
+/* 道启示例静态样式 */
+body {
+  margin: 0;
+  font-family: sans-serif;
+}
+
+.example-banner {
+  color: #2b6cb0;
+  padding: 1rem;
+}
