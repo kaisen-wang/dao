@@ -70,12 +70,12 @@ sudo bash 源码/安装原生版.sh --system  # 装到 /usr/local/bin/dao
 
 ```bash
 dao pack                                  # 或：dao 打包，生成 名称-版本.道包
-dao install 我的库-1.3.0.道包              # 装到当前项目的 道包/ 目录
+dao install 我的库-1.4.0.道包              # 装到当前项目的 道包/ 目录
 dao install 包.道包 --global               # 装到 ~/.道/包/ 全局目录
 dao packages                              # 或：dao 包列表
 ```
 
-`.道包` 内含 `道.配置` 与项目的 `.道` 源码；消费方在 `道.配置` 的「依赖」中声明包名后，即可用 `从 包名 导入 ...` 使用。库项目可在 `道.配置` 中写 `道版本 >=1.3.0` 声明所需道语言版本，打包后随包分发、安装时自动校验（可用 `--skip-version-check` 跳过）。详见 [文档/07-模块系统.md](文档/07-模块系统.md) 7.4.4–7.4.5。
+`.道包` 内含 `道.配置` 与项目的 `.道` 源码；消费方在 `道.配置` 的「依赖」中声明包名后，即可用 `从 包名 导入 ...` 使用。库项目可在 `道.配置` 中写 `道版本 >=1.4.0` 声明所需道语言版本，打包后随包分发、安装时自动校验（可用 `--skip-version-check` 跳过）。详见 [文档/07-模块系统.md](文档/07-模块系统.md) 7.4.4–7.4.5。
 
 ### 打包成可运行应用
 
@@ -208,7 +208,7 @@ dao run 应用-1.0.0.道应用               # 或：dao 运行，无参数则�
 ├── .workflow/              ← Gitee Go：Linux .deb 构建 + Release
 │   └── build-installers.yml
 ├── dist/                   ← 打包输出（.gitignore 忽略，不入库）
-│   ├── dao-language-1.3.0.vsix  ← VS Code 插件
+│   ├── dao-language-1.4.0.vsix  ← VS Code 插件
 │   ├── nuitka/dao          ← Nuitka 原生可执行文件（~47MB，需现场构建）
 │   └── installers/         ← 系统级安装包（.deb/.pkg/setup.exe）
 └── 源码/                   ← 解释器源代码（Python 3.10+）
@@ -219,7 +219,7 @@ dao run 应用-1.0.0.道应用               # 或：dao 运行，无参数则�
     ├── requirements.txt    ← Python 依赖
     ├── dao/                ← 核心解释器包
     │   ├── __init__.py        ← 包初始化（重导出版本号）
-    │   ├── version.py         ← 版本号单一来源（1.3.0）
+    │   ├── version.py         ← 版本号单一来源（1.4.0）
     │   ├── tokens.py          ← 词元类型定义（32个关键字）
     │   ├── ast_nodes.py       ← AST 节点定义（30+节点类型）
     │   ├── environment.py     ← 词法作用域管理
