@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI客服系统 · 道启</title>
+<style>
+  :root {
+    --背景: #0d1220;
+    --面板: #161d2e;
+    --面板二: #1c2538;
+    --边框: #2b3650;
+    --主色: #5b8cff;
+    --主色浅: #7ea4ff;
+    --文字: #e6edf8;
+    --次文字: #93a1b8;
+    --用户泡: #2b5aa6;
+    --助手泡: #233049;
+    --人工泡: #5b4a86;
+    --成功: #4ec9a0;
+    --警告: #e8b86d;
+    --危险: #f0737d;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    background: var(--背景);
+    color: var(--文字);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow: hidden;
+  }
+  button, input, textarea { font-family: inherit; font-size: inherit; }
+  button { cursor: pointer; border: 0; }
+
+  .顶栏 {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    background: linear-gradient(90deg, #151d30, #111827);
+    border-bottom: 1px solid var(--边框);
+  }
+  .品牌 { display: flex; align-items: center; gap: 12px; }
+  .标志 {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--主色), #9b6dff);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 18px; color: #fff;
+  }
+  .品牌名 { font-size: 17px; font-weight: 600; letter-spacing: .5px; }
+  .品牌副 { font-size: 11px; color: var(--次文字); margin-top: -2px; }
+  .状态栏 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .状态徽章 {
+    padding: 5px 11px; border-radius: 999px;
+    background: #1c2740; border: 1px solid var(--边框);
+    color: var(--次文字); font-size: 12px;
+  }
+  .状态徽章.正常 { color: var(--成功); border-color: #2c5f52; }
+  .状态徽章.异常 { color: var(--危险); border-color: #6b3540; }
+
+  .布局 {
+    display: grid;
+    grid-template-columns: 258px minmax(0, 1fr) 318px;
+    gap: 14px;
+    padding: 14px;
+    height: calc(100vh - 64px);
+  }
+  .面板 {
+    background: var(--面板);
+    border: 1px solid var(--边框);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .面板头 {
+    padding: 13px 15px 11px;
+    border-bottom: 1px solid var(--边框);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .面板标题 { font-size: 14px; font-weight: 600; }
+  .面板副 { font-size: 11px; color: var(--次文字); }
+  .面板体 { padding: 12px; overflow-y: auto; flex: 1; min-height: 0; }
+
+  .输入行 { display: flex; gap: 8px; padding: 12px; border-bottom: 1px solid var(--边框); }
+  .输入框 {
+    flex: 1; min-width: 0;
+    background: var(--面板二); color: var(--文字);
+    border: 1px solid var(--边框); border-radius: 9px;
+    padding: 9px 11px; outline: none;
+  }
+  .输入框:focus { border-color: var(--主色); }
+  .输入框::placeholder { color: #66748c; }
+
+  .主按钮, .次按钮, .小按钮 {
+    border-radius: 9px; padding: 9px 13px; font-weight: 500;
+    transition: background .15s, transform .1s;
+  }
+  .主按钮 { background: var(--主色); color: #fff; }
+  .主按钮:hover { background: var(--主色浅); }
+  .次按钮 { background: #24304a; color: var(--文字); border: 1px solid var(--边框); }
+  .次按钮:hover { background: #2d3a58; }
+  .小按钮 { background: #263553; color: var(--主色浅); padding: 4px 10px; font-size: 12px; }
+  .小按钮:hover { background: #314468; }
+  button:active { transform: translateY(1px); }
+
+  .会话列表 { display: flex; flex-direction: column; gap: 6px; }
+  .会话项 {
+    width: 100%; text-align: left;
+    background: transparent; color: var(--文字);
+    border: 1px solid transparent; border-radius: 10px;
+    padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .会话项:hover { background: var(--面板二); }
+  .会话项.选中 { background: #223156; border-color: #3d5aa0; }
+  .会话名 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .会话状态 { font-size: 11px; color: var(--次文字); white-space: nowrap; }
+  .会话项.选中 .会话状态 { color: var(--主色浅); }
+  .空提示 { color: var(--次文字); font-size: 12px; padding: 18px 6px; text-align: center; }
+
+  .聊天头 { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .聊天标题 { font-weight: 600; font-size: 15px; }
+  .消息区 { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px; }
+  .消息行 { display: flex; margin-bottom: 14px; }
+  .消息行.用户 { justify-content: flex-end; }
+  .消息行.助手, .消息行.人工 { justify-content: flex-start; }
+  .气泡 {
+    max-width: 78%; padding: 10px 13px; border-radius: 14px;
+    background: var(--助手泡); border: 1px solid var(--边框);
+  }
+  .消息行.用户 .气泡 { background: var(--用户泡); border-color: #3f6fbd; border-bottom-right-radius: 4px; }
+  .消息行.人工 .气泡 { background: var(--人工泡); border-color: #735fa5; border-bottom-left-radius: 4px; }
+  .消息行.助手 .气泡 { border-bottom-left-radius: 4px; }
+  .气泡角色 { font-size: 11px; color: var(--主色浅); margin-bottom: 3px; }
+  .消息行.用户 .气泡角色 { color: #cfe0ff; }
+  .消息行.人工 .气泡角色 { color: #d4c4ff; }
+  .气泡正文 { white-space: pre-wrap; word-break: break-word; }
+  .气泡时间 { font-size: 10px; color: var(--次文字); margin-top: 5px; }
+  .标签行 { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .标签 {
+    font-size: 10px; padding: 2px 7px; border-radius: 999px;
+    background: #2c3a56; color: #c9d8f2; border: 1px solid #3a4b6c;
+  }
+  .标签.工单编号 { color: var(--警告); border-color: #6b5733; }
+  .空状态 {
+    height: 100%; min-height: 260px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: var(--次文字); text-align: center;
+  }
+  .空状态 .图标 { font-size: 40px; color: #3a4a68; margin-bottom: 8px; }
+  .空状态 p { margin: 2px 0; font-size: 15px; color: #b6c3d8; }
+  .空状态 small { font-size: 12px; }
+
+  .输入区 { border-top: 1px solid var(--边框); padding: 12px; display: flex; gap: 9px; align-items: flex-end; }
+  .输入区 textarea {
+    flex: 1; resize: none; height: 44px; max-height: 120px;
+    background: var(--面板二); color: var(--文字);
+    border: 1px solid var(--边框); border-radius: 9px;
+    padding: 11px; outline: none; line-height: 1.4;
+  }
+  .输入区 textarea:focus { border-color: var(--主色); }
+  .输入区 textarea::placeholder { color: #66748c; }
+  .操作按钮组 { display: flex; gap: 8px; align-items: center; }
+
+  .分区 { border-bottom: 1px solid var(--边框); padding-bottom: 12px; margin-bottom: 12px; }
+  .分区:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+  .分区标题 { font-size: 12px; color: var(--次文字); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .知识项 { background: var(--面板二); border: 1px solid var(--边框); border-radius: 10px; padding: 9px 11px; margin-bottom: 7px; }
+  .知识问题 { font-weight: 600; color: #d9e6ff; }
+  .知识答案 { color: var(--次文字); font-size: 12px; margin-top: 2px; word-break: break-word; }
+  .知识标签 { font-size: 10px; color: var(--主色浅); margin-top: 4px; }
+  .统计格 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .统计项 { background: var(--面板二); border: 1px solid var(--边框); border-radius: 9px; padding: 8px 10px; }
+  .统计键 { font-size: 10px; color: var(--次文字); }
+  .统计值 { font-size: 16px; font-weight: 600; color: var(--文字); word-break: break-all; }
+  .队列项 { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--面板二); border: 1px solid var(--边框); border-radius: 9px; padding: 8px 10px; margin-bottom: 7px; }
+  .队列信息 { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .提示 {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px);
+    background: #223156; border: 1px solid #3d5aa0; color: var(--文字);
+    padding: 10px 18px; border-radius: 10px; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 99;
+    max-width: 80vw; text-align: center;
+  }
+  .提示.显示 { opacity: 1; transform: translate(-50%, 0); }
+  .提示.错误 { background: #4a2530; border-color: #8a3c4c; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #33415e; border-radius: 8px; }
+
+  @media (max-width: 1080px) {
+    body { overflow: auto; }
+    .布局 { grid-template-columns: 1fr; height: auto; }
+    .面板 { min-height: 300px; }
+    .聊天面板 { min-height: 70vh; }
+  }
+</style>
+</head>
+<body>
+  <header class="顶栏">
+    <div class="品牌">
+      <div class="标志">道</div>
+      <div>
+        <div class="品牌名">AI客服系统</div>
+        <div class="品牌副">由道启框架驱动 · 智能问答与人工协作</div>
+      </div>
+    </div>
+    <div class="状态栏">
+      <span class="状态徽章" id="健康状态">服务检测中</span>
+      <span class="状态徽章" id="模型状态">模型检测中</span>
+    </div>
+  </header>
+
+  <main class="布局">
+    <!-- 左侧：会话 -->
+    <aside class="面板">
+      <div class="面板头">
+        <span class="面板标题">会话列表</span>
+        <span class="面板副" id="会话数量">0 个</span>
+      </div>
+      <div class="输入行">
+        <input class="输入框" id="客户名" type="text" placeholder="输入客户名" aria-label="客户名">
+        <button class="主按钮" id="新建会话按钮" type="button">新建</button>
+      </div>
+      <div class="面板体">
+        <div class="会话列表" id="会话列表"></div>
+      </div>
+    </aside>
+
+    <!-- 中间：聊天 -->
+    <section class="面板 聊天面板">
+      <div class="面板头 聊天头">
+        <span class="聊天标题" id="聊天标题">尚未选择会话</span>
+        <div class="操作按钮组">
+          <button class="次按钮" id="转人工按钮" type="button">转人工</button>
+          <button class="次按钮" id="刷新会话按钮" type="button">刷新</button>
+        </div>
+      </div>
+      <div class="消息区" id="消息区"></div>
+      <div class="输入区" id="输入区">
+        <textarea id="消息输入" rows="1" placeholder="输入消息内容，按回车发送…" aria-label="消息内容"></textarea>
+        <button class="主按钮" id="发送按钮" type="button">发送</button>
+      </div>
+    </section>
+
+    <!-- 右侧：知识库 / 统计 / 人工队列 -->
+    <aside class="面板">
+      <div class="面板体">
+        <div class="分区">
+          <div class="分区标题"><span>知识库</span><span id="知识数量">0 条</span></div>
+          <div id="知识库列表"></div>
+        </div>
+        <div class="分区">
+          <div class="分区标题"><span>运行统计</span></div>
+          <div class="统计格" id="统计区"></div>
+        </div>
+        <div class="分区">
+          <div class="分区标题"><span>人工队列</span><span id="队列数量">0 个</span></div>
+          <div id="人工队列"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="提示" id="提示" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var 会话列表 = [];
+  var 当前编号 = "";
+  var 当前消息 = [];
+  var 提示计时器 = null;
+  var 存储键 = "道启AI客服_会话列表";
+
+  function 取元素(编号) { return document.getElementById(编号); }
+
+  function 提示消息(内容, 类型) {
+    var 元素 = 取元素("提示");
+    元素.textContent = String(内容);
+    元素.className = "提示 显示" + (类型 === "错误" ? " 错误" : "");
+    if (提示计时器) { clearTimeout(提示计时器); }
+    提示计时器 = setTimeout(function () { 元素.className = "提示"; }, 3500);
+  }
+
+  // 统一请求封装：非 2xx 一律抛出中文错误；响应体不是 JSON 时回退为文本。
+  function 请求(路径, 方法, 数据) {
+    var 选项 = { method: 方法 || "GET" };
+    if (数据 !== undefined) {
+      选项.headers = { "Content-Type": "application/json; charset=utf-8" };
+      选项.body = JSON.stringify(数据);
+    }
+    return fetch(路径, 选项).then(function (响应) {
+      return 响应.text().then(function (原文) {
+        var 结果 = {};
+        try { 结果 = 原文 ? JSON.parse(原文) : {}; }
+        catch (解析错误) { 结果 = { "错误": 原文 || ("请求失败（" + 响应.status + "）") }; }
+        if (!响应.ok) {
+          var 错 = (结果 && 结果["错误"]) ? 结果["错误"] : ("请求失败（" + 响应.status + "）");
+          throw new Error(String(错));
+        }
+        return 结果;
+      });
+    }, function () {
+      throw new Error("网络连接失败，请检查服务是否已启动");
+    });
+  }
+
+  function 保存本地会话() {
+    try { localStorage.setItem(存储键, JSON.stringify(会话列表)); } catch (错误) {}
+  }
+  function 载入本地会话() {
+    try {
+      var 原文 = localStorage.getItem(存储键);
+      var 列表 = 原文 ? JSON.parse(原文) : [];
+      会话列表 = Array.isArray(列表) ? 列表 : [];
+    } catch (错误) { 会话列表 = []; }
+  }
+
+  function 渲染会话列表() {
+    var 容器 = 取元素("会话列表");
+    容器.innerHTML = "";
+    取元素("会话数量").textContent = 会话列表.length + " 个";
+    if (会话列表.length === 0) {
+      容器.innerHTML = '<div class="空提示">暂无会话<br>请在上方输入客户名后点击「新建」</div>';
+      return;
+    }
+    会话列表.forEach(function (会话) {
+      var 项 = document.createElement("button");
+      项.type = "button";
+      项.className = "会话项" + (String(会话.编号) === String(当前编号) ? " 选中" : "");
+      var 名字 = document.createElement("span");
+      名字.className = "会话名";
+      名字.textContent = 会话.客户名 || ("会话 " + 会话.编号);
+      var 状态 = document.createElement("span");
+      状态.className = "会话状态";
+      状态.textContent = 会话.状态 || "进行中";
+      项.appendChild(名字);
+      项.appendChild(状态);
+      项.onclick = function () { 选中会话(会话.编号); };
+      容器.appendChild(项);
+    });
+  }
+
+  function 创建气泡(消息) {
+    var 角色原文 = String(消息["角色"] || 消息["发送者"] || 消息["类型"] || "助手");
+    var 类别 = "助手";
+    if (角色原文.indexOf("用户") >= 0 || 角色原文.indexOf("客户") >= 0 || 角色原文 === "user") { 类别 = "用户"; }
+    else if (角色原文.indexOf("人工") >= 0 || 角色原文.indexOf("客服") >= 0 || 角色原文 === "human") { 类别 = "人工"; }
+
+    var 内容 = 消息["内容"] !== undefined ? 消息["内容"] : (消息["文本"] !== undefined ? 消息["文本"] : "");
+    var 行 = document.createElement("div");
+    行.className = "消息行 " + 类别;
+    var 气泡 = document.createElement("div");
+    气泡.className = "气泡";
+
+    var 角色标签 = document.createElement("div");
+    角色标签.className = "气泡角色";
+    角色标签.textContent = 类别 === "用户" ? "我" : (类别 === "人工" ? "人工客服" : "AI 客服");
+    气泡.appendChild(角色标签);
+
+    var 正文 = document.createElement("div");
+    正文.className = "气泡正文";
+    正文.textContent = String(内容 === null || 内容 === undefined ? "" : 内容);
+    气泡.appendChild(正文);
+
+    var 时间 = 消息["时间"] || 消息["创建时间"];
+    if (时间) {
+      var 时间元素 = document.createElement("div");
+      时间元素.className = "气泡时间";
+      时间元素.textContent = String(时间);
+      气泡.appendChild(时间元素);
+    }
+
+    var 标签键 = ["意图", "来源", "状态", "工单编号"];
+    var 有标签 = false;
+    标签键.forEach(function (键) {
+      var 值 = 消息[键];
+      if (值 !== undefined && 值 !== null && 值 !== "") { 有标签 = true; }
+    });
+    if (有标签) {
+      var 标签行 = document.createElement("div");
+      标签行.className = "标签行";
+      标签键.forEach(function (键) {
+        var 值 = 消息[键];
+        if (值 === undefined || 值 === null || 值 === "") { return; }
+        var 标签 = document.createElement("span");
+        标签.className = "标签 " + 键;
+        标签.textContent = 键 + "：" + 值;
+        标签行.appendChild(标签);
+      });
+      气泡.appendChild(标签行);
+    }
+
+    行.appendChild(气泡);
+    return 行;
+  }
+
+  function 渲染消息(消息列表) {
+    var 容器 = 取元素("消息区");
+    容器.innerHTML = "";
+    if (!当前编号) {
+      容器.innerHTML = '<div class="空状态"><div class="图标">◇</div><p>暂无会话</p><small>请先在左侧输入客户名新建会话，开始咨询</small></div>';
+      return;
+    }
+    if (!消息列表 || 消息列表.length === 0) {
+      容器.innerHTML = '<div class="空状态"><div class="图标">✦</div><p>暂无消息</p><small>在下方输入内容，向 AI 客服提问吧</small></div>';
+      return;
+    }
+    消息列表.forEach(function (消息) { 容器.appendChild(创建气泡(消息)); });
+    容器.scrollTop = 容器.scrollHeight;
+  }
+
+  function 选中会话(编号) {
+    当前编号 = String(编号);
+    当前消息 = [];
+    渲染会话列表();
+    渲染消息([]);
+    取元素("聊天标题").textContent = "会话 " + 当前编号;
+    return 请求("/api/会话/" + encodeURIComponent(当前编号)).then(function (详情) {
+      var 会话 = 详情["会话"] || {};
+      当前消息 = Array.isArray(详情["消息"]) ? 详情["消息"] : [];
+      var 客户名 = 会话["客户名"] || "";
+      取元素("聊天标题").textContent = "会话 " + 当前编号 + (客户名 ? " · " + 客户名 : "");
+      if (会话["状态"]) {
+        会话列表.forEach(function (项) {
+          if (String(项.编号) === 当前编号) { 项.状态 = 会话["状态"]; }
+        });
+        保存本地会话();
+        渲染会话列表();
+      }
+      渲染消息(当前消息);
+    }).catch(function (错误) {
+      提示消息("加载会话失败：" + 错误.message, "错误");
+    });
+  }
+
+  function 新建会话() {
+    var 输入框 = 取元素("客户名");
+    var 客户名 = 输入框.value.replace(/^\s+|\s+$/g, "");
+    return 请求("/api/会话", "POST", { "客户名": 客户名 }).then(function (结果) {
+      var 会话 = 结果["会话"] || {};
+      var 编号 = 会话["编号"] !== undefined ? 会话["编号"] : 会话["会话编号"];
+      if (编号 === undefined || 编号 === null || 编号 === "") {
+        throw new Error("服务端未返回会话编号");
+      }
+      编号 = String(编号);
+      会话列表.unshift({ "编号": 编号, "客户名": 客户名 || 会话["客户名"] || "访客", "状态": 会话["状态"] || "进行中" });
+      保存本地会话();
+      输入框.value = "";
+      渲染会话列表();
+      提示消息("会话创建成功");
+      return 选中会话(编号);
+    }).catch(function (错误) {
+      提示消息("新建会话失败：" + 错误.message, "错误");
+    });
+  }
+
+  function 发送消息() {
+    if (!当前编号) { 提示消息("请先新建或选择会话", "错误"); return; }
+    var 输入框 = 取元素("消息输入");
+    var 内容 = 输入框.value.replace(/^\s+|\s+$/g, "");
+    if (内容 === "") { 提示消息("请输入消息内容", "错误"); return; }
+    输入框.value = "";
+    var 暂存消息 = 当前消息.slice();
+    渲染消息(暂存消息.concat([{ "角色": "用户", "内容": 内容 }]));
+    请求("/api/会话/" + encodeURIComponent(当前编号) + "/消息", "POST", { "内容": 内容 }).then(function (结果) {
+      var 回复 = 结果["回复"] !== undefined ? 结果["回复"] : "";
+      当前消息 = 暂存消息.concat([
+        { "角色": "用户", "内容": 内容 },
+        {
+          "角色": "助手", "内容": 回复,
+          "意图": 结果["意图"], "来源": 结果["来源"],
+          "状态": 结果["状态"], "工单编号": 结果["工单编号"]
+        }
+      ]);
+      渲染消息(当前消息);
+      刷新统计();
+      if (结果["状态"] === "等待人工") { 刷新人工队列(); }
+    }).catch(function (错误) {
+      渲染消息(暂存消息);
+      提示消息("发送失败：" + 错误.message, "错误");
+    });
+  }
+
+  function 转人工() {
+    if (!当前编号) { 提示消息("请先新建或选择会话", "错误"); return; }
+    请求("/api/会话/" + encodeURIComponent(当前编号) + "/转人工", "POST", { "原因": "" }).then(function (结果) {
+      提示消息("已转人工：" + (结果["状态"] || "等待人工处理"));
+      刷新人工队列();
+      选中会话(当前编号);
+    }).catch(function (错误) {
+      提示消息("转人工失败：" + 错误.message, "错误");
+    });
+  }
+
+  function 渲染知识库(条目) {
+    var 容器 = 取元素("知识库列表");
+    容器.innerHTML = "";
+    取元素("知识数量").textContent = 条目.length + " 条";
+    if (条目.length === 0) { 容器.innerHTML = '<div class="空提示">知识库暂无条目</div>'; return; }
+    条目.forEach(function (条) {
+      var 项 = document.createElement("div");
+      项.className = "知识项";
+      var 问题 = document.createElement("div");
+      问题.className = "知识问题";
+      问题.textContent = String(条["问题"] || "");
+      var 答案 = document.createElement("div");
+      答案.className = "知识答案";
+      答案.textContent = String(条["答案"] || "");
+      var 标签 = document.createElement("div");
+      标签.className = "知识标签";
+      标签.textContent = 条["标签"] ? ("标签：" + 条["标签"]) : "";
+      项.appendChild(问题);
+      项.appendChild(答案);
+      项.appendChild(标签);
+      容器.appendChild(项);
+    });
+  }
+
+  function 刷新知识库() {
+    return 请求("/api/知识库").then(function (结果) {
+      var 条目 = 结果["条目"];
+      渲染知识库(Array.isArray(条目) ? 条目 : []);
+    }).catch(function (错误) { 提示消息("加载知识库失败：" + 错误.message, "错误"); });
+  }
+
+  function 渲染统计(统计) {
+    var 容器 = 取元素("统计区");
+    容器.innerHTML = "";
+    var 键列表 = Object.keys(统计 || {});
+    if (键列表.length === 0) { 容器.innerHTML = '<div class="空提示">暂无统计数据</div>'; return; }
+    键列表.forEach(function (键) {
+      var 值 = 统计[键];
+      if (值 !== null && typeof 值 === "object") { 值 = JSON.stringify(值); }
+      var 项 = document.createElement("div");
+      项.className = "统计项";
+      var 键元素 = document.createElement("div");
+      键元素.className = "统计键";
+      键元素.textContent = 键;
+      var 值元素 = document.createElement("div");
+      值元素.className = "统计值";
+      值元素.textContent = String(值 === undefined || 值 === null ? "-" : 值);
+      项.appendChild(键元素);
+      项.appendChild(值元素);
+      容器.appendChild(项);
+    });
+  }
+
+  function 刷新统计() {
+    return 请求("/api/统计").then(function (结果) {
+      渲染统计(结果);
+    }).catch(function (错误) { 提示消息("加载统计失败：" + 错误.message, "错误"); });
+  }
+
+  // 服务端会话列表为准，刷新页面后仍能找回历史会话。
+  function 刷新会话列表() {
+    return 请求("/api/会话").then(function (结果) {
+      var 列表 = 结果["会话"];
+      if (!Array.isArray(列表)) { return; }
+      会话列表 = 列表.map(function (项) {
+        return {
+          "编号": 项["编号"],
+          "客户名": 项["客户名"] || ("会话 " + 项["编号"]),
+          "状态": 项["状态"] || "进行中"
+        };
+      });
+      保存本地会话();
+      渲染会话列表();
+      if (!当前编号 && 会话列表.length > 0) { 选中会话(会话列表[0]["编号"]); }
+    }).catch(function () { /* 服务不可用时保留本地缓存 */ });
+  }
+
+  function 人工回复(编号) {
+    var 内容 = window.prompt("请输入回复内容：", "");
+    if (内容 === null) { return; }
+    if (内容.replace(/^\s+|\s+$/g, "") === "") { 提示消息("回复内容不能为空", "错误"); return; }
+    请求("/api/人工队列/" + encodeURIComponent(编号) + "/回复", "POST", { "内容": 内容 }).then(function () {
+      提示消息("回复已发送");
+      刷新人工队列();
+      刷新统计();
+      if (String(编号) === 当前编号) { 选中会话(当前编号); }
+    }).catch(function (错误) { 提示消息("回复失败：" + 错误.message, "错误"); });
+  }
+
+  function 渲染人工队列(队列) {
+    var 容器 = 取元素("人工队列");
+    容器.innerHTML = "";
+    取元素("队列数量").textContent = 队列.length + " 个";
+    if (队列.length === 0) { 容器.innerHTML = '<div class="空提示">当前没有等待人工的会话</div>'; return; }
+    队列.forEach(function (项) {
+      var 编号 = 项["编号"] !== undefined ? 项["编号"] : 项["会话编号"];
+      var 行 = document.createElement("div");
+      行.className = "队列项";
+      var 信息 = document.createElement("div");
+      信息.className = "队列信息";
+      信息.textContent = (项["客户名"] || "访客") + " · " + String(编号 === undefined ? "未知" : 编号);
+      var 按钮 = document.createElement("button");
+      按钮.type = "button";
+      按钮.className = "小按钮";
+      按钮.textContent = "回复";
+      按钮.onclick = function () { 人工回复(编号); };
+      行.appendChild(信息);
+      行.appendChild(按钮);
+      容器.appendChild(行);
+    });
+  }
+
+  function 刷新人工队列() {
+    return 请求("/api/人工队列").then(function (结果) {
+      var 队列 = 结果["队列"];
+      渲染人工队列(Array.isArray(队列) ? 队列 : []);
+    }).catch(function (错误) { 提示消息("加载人工队列失败：" + 错误.message, "错误"); });
+  }
+
+  function 刷新状态() {
+    请求("/api/健康").then(function (结果) {
+      var 元素 = 取元素("健康状态");
+      元素.textContent = "服务" + (结果["状态"] || "未知");
+      元素.className = "状态徽章 " + (结果["状态"] === "正常" ? "正常" : "异常");
+    }).catch(function () {
+      var 元素 = 取元素("健康状态");
+      元素.textContent = "服务异常";
+      元素.className = "状态徽章 异常";
+    });
+    请求("/api/大模型状态").then(function (结果) {
+      var 文本 = 模型状态文本(结果);
+      var 元素 = 取元素("模型状态");
+      元素.textContent = 文本;
+      元素.className = "状态徽章 " + (结果["启用"] ? "正常" : "");
+    }).catch(function () {
+      取元素("模型状态").textContent = "模型状态未知";
+    });
+  }
+
+  function 模型状态文本(结果) {
+    var 文本 = 结果["启用"] ? "大模型已启用" : "大模型未启用";
+    if (结果["模型"]) { 文本 += " · " + 结果["模型"]; }
+    return 文本;
+  }
+
+  function 绑定事件() {
+    取元素("新建会话按钮").onclick = 新建会话;
+    取元素("客户名").onkeydown = function (事件) { if (事件.key === "Enter") { 新建会话(); } };
+    取元素("发送按钮").onclick = 发送消息;
+    取元素("消息输入").onkeydown = function (事件) {
+      if (事件.key === "Enter" && !事件.shiftKey) { 事件.preventDefault(); 发送消息(); }
+    };
+    取元素("转人工按钮").onclick = 转人工;
+    取元素("刷新会话按钮").onclick = function () {
+      if (当前编号) { 选中会话(当前编号); }
+      else { 提示消息("请先新建或选择会话", "错误"); }
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    绑定事件();
+    载入本地会话();
+    渲染会话列表();
+    渲染消息([]);
+    刷新会话列表();
+    刷新知识库();
+    刷新统计();
+    刷新人工队列();
+    刷新状态();
+  });
+})();
+</script>
+</body>
+</html>

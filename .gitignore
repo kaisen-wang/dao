@@ -73,3 +73,6 @@ _测_*.db-*
 示例/道启示例/data/
 示例/道启示例/openapi.json
 示例/道启示例/道.锁
+示例/AI客服/data/
+示例/AI客服/openapi.json
+示例/AI客服/道.锁
