@@ -149,29 +149,29 @@ class TestQueryAsReturnValue:
 
     def test_函数返回查询列表(self, capsys):
         执行(
-            '''
+            """
 逻辑 数据
     事实: 城市("北京", "中国")
     事实: 城市("上海", "中国")
 函数 找城市(k)
-    返回 逻辑查询(k, "城市(?x, ?y)")
+    返 逻辑查询(k, "城市(?x, ?y)")
 定义 r = 找城市(数据)
 打印(格式化结果(r))
-'''
+"""
         )
         输出 = capsys.readouterr().out
         assert "共 2 个解" in 输出 and "北京" in 输出
 
     def test_既有查询表达式返回绑定(self, capsys):
         执行(
-            '''
+            """
 逻辑 数据
     事实: 城市("北京", "中国")
 函数 找城市(k)
-    返回 查询(k, 城市(?x, ?y))
+    返 查(k, 城市(?x, ?y))
 定义 r = 找城市(数据)
 打印(r[0]["?x"])
-'''
+"""
         )
         输出 = capsys.readouterr().out
         assert "北京" in 输出

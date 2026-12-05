@@ -169,7 +169,7 @@ class Lexer(LexerReaders):
         3. 后继首字符是数字或 `(`/`[`/`+`/`-` → 整除（右侧为显式数值操作数）。
         4. 后继首字符是标识符：
            - 上一 token 是变量且该标识符后无注释特征（中文标点/后续词）→ 整除
-             （保留 ``返回 被除数 // 除数, ...`` 这类用法）；
+             （保留 ``返 被除数 // 除数, ...`` 这类用法）；
            - 其余情况 → 注释。
 
         这样 ``甲 = "a" // 说明``、``定义 x = 5 // 说明，这里是文字`` 等行尾注释
@@ -314,8 +314,8 @@ class Lexer(LexerReaders):
                 self.tokens.append(self._read_logic_variable())
                 continue
 
-            # 宏注入前缀 $
-            if char == "$":
+            # 宏注入前缀：$、￥（全角人民币符号）、¥（人民币符号）
+            if char in ("$", "￥", "¥"):
                 self.tokens.append(self._read_macro_injection())
                 continue
 

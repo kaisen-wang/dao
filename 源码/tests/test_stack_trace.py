@@ -18,13 +18,13 @@ def test_stack_trace():
     """测试错误时的调用栈显示"""
     source = """// 测试栈追踪
 函数 divide(a, b)
-    返回 a / b
+    返 a / b
 
 函数 process(x)
-    返回 divide(x, 0)
+    返 divide(x, 0)
 
 函数 main()
-    返回 process(10)
+    返 process(10)
 
 main()
 """
@@ -67,14 +67,14 @@ def test_stack_trace_with_method():
     source = """// 测试方法栈追踪
 类型 Calculator
     函数 divide(a, b)
-        返回 a / b
+        返 a / b
 
 函数 process(calc, x)
-    返回 calc.divide(x, 0)
+    返 calc.divide(x, 0)
 
 函数 main()
     定义 calc = Calculator()
-    返回 process(calc, 10)
+    返 process(calc, 10)
 
 main()
 """
@@ -109,10 +109,10 @@ def test_no_error_no_stack():
     """测试正常执行时不显示栈追踪"""
     source = """// 测试正常执行
 函数 add(a, b)
-    返回 a + b
+    返 a + b
 
 函数 process(x)
-    返回 add(x, 5)
+    返 add(x, 5)
 
 定义 result = process(10)
 打印(result)

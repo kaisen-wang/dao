@@ -78,14 +78,7 @@ def test_abstract_class_cannot_be_instantiated():
 
 def test_concrete_class_must_implement_abstract_methods():
     """测试具体类必须实现所有抽象方法"""
-    source = """
-抽象 类型 形状
-    抽象 获取面积()
-
-类型 圆形 继承自 形状
-    初始化(半径)
-        本对象.半径 = 半径
-"""
+    source = "\n抽象 类型 形状\n    抽象 获取面积()\n\n类型 圆形 继承自 形状\n    初始化(半径)\n        本.半径 = 半径\n"
     try:
         execute(source)
         assert False, "应该抛出类型错误"
@@ -101,10 +94,10 @@ def test_concrete_class_implements_abstract_methods():
 
 类型 圆形 继承自 形状
     初始化(半径)
-        本对象.半径 = 半径
+        本.半径 = 半径
 
     函数 获取面积()
-        返回 3.14159 * 本对象.半径 * 本对象.半径
+        返 3.14159 * 本.半径 * 本.半径
 
 定义 c = 圆形(5)
 定义 area = c.获取面积()
@@ -124,13 +117,13 @@ def test_abstract_class_with_multiple_abstract_methods():
 
 类型 狗 继承自 动物
     初始化(名字)
-        本对象.名字 = 名字
+        本.名字 = 名字
 
     函数 发出声音()
-        返回 "汪汪"
+        返 "汪汪"
 
     函数 移动()
-        返回 "跑"
+        返 "跑"
 
 定义 d = 狗("旺财")
 定义 sound = d.发出声音()
@@ -153,16 +146,16 @@ def test_abstract_class_inheritance_chain():
 
 类型 特斯拉 继承自 电动汽车
     初始化(型号)
-        本对象.型号 = 型号
+        本.型号 = 型号
 
     函数 启动()
-        返回 "启动 特斯拉 " + 本对象.型号
+        返 "启动 特斯拉 " + 本.型号
 
     函数 停止()
-        返回 "停止 特斯拉 " + 本对象.型号
+        返 "停止 特斯拉 " + 本.型号
 
     函数 充电()
-        返回 "正在充电..."
+        返 "正在充电..."
 
 定义 car = 特斯拉("Model 3")
 定义 start = car.启动()
@@ -182,14 +175,14 @@ def test_abstract_class_with_concrete_methods():
     抽象 获取长度()
 
     函数 为空()
-        返回 本对象.获取长度() == 0
+        返 本.获取长度() == 0
 
 类型 数组 继承自 列表
     初始化(元素)
-        本对象.元素 = 元素
+        本.元素 = 元素
 
     函数 获取长度()
-        返回 长度(本对象.元素)
+        返 长度(本.元素)
 
 定义 arr = 数组([1, 2, 3])
 定义 length = arr.获取长度()
@@ -206,8 +199,8 @@ def test_abstract_class_with_static_methods():
 抽象 类型 工具
     抽象 处理(数据)
 
-    静态 函数 创建()
-        返回 "抽象工具实例"
+    静 函数 创建()
+        返 "抽象工具实例"
 
 定义 info = 工具.创建()
 """
@@ -222,14 +215,14 @@ def test_concrete_class_can_override_concrete_methods():
     抽象 抽象方法()
 
     函数 具体方法()
-        返回 "父类的实现"
+        返 "父类的实现"
 
 类型 子类 继承自 父类
     函数 抽象方法()
-        返回 "子类实现了抽象方法"
+        返 "子类实现了抽象方法"
 
     函数 具体方法()
-        返回 "子类的实现"
+        返 "子类的实现"
 
 定义 obj = 子类()
 定义 abstract_result = obj.抽象方法()

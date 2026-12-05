@@ -19,8 +19,10 @@ from dao.vm.core import VirtualMachine
 _FIB_SOURCE = (
     "函数 fib(n)\n"
     "    如果 n <= 1\n"
-    "        返回 n\n"
-    "    返回 fib(n - 1) + fib(n - 2)\n"
+    """        返 n
+"""
+    """    返 fib(n - 1) + fib(n - 2)
+"""
     "fib(18)"
 )
 _LOOP_SOURCE = (

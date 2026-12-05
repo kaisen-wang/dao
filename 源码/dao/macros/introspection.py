@@ -105,7 +105,7 @@ class ASTIntrospector:
         return self.find_by_type(MacroCall)
 
     def get_quote_blocks(self) -> list[QuoteBlock]:
-        """获取所有引述块"""
+        """获取所有引块"""
         return self.find_by_type(QuoteBlock)
 
     def get_unquote_exprs(self) -> list[UnquoteExpr]:

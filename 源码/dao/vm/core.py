@@ -534,7 +534,7 @@ class VirtualMachine:
             from ..concurrency.channels import BufferedChannel, Channel
 
             if not isinstance(channel, (Channel, BufferedChannel)):
-                raise 类型错误("发送操作的目标必须是通道对象", *self._error_position(inst, frame))
+                raise 类型错误("发操作的目标必须是通道对象", *self._error_position(inst, frame))
             channel.send(value)
         elif op == OpCode.RECEIVE_VALUE:
             channel = frame.pop()
@@ -734,7 +734,7 @@ class VirtualMachine:
                     *self._error_position(inst, frame),
                 ) from None
             return result if symbol == "在" else not result
-        # JIT 原生代码用符号直译 并且/或者；对齐 AST 的真值语义。
+        # JIT 原生代码用符号直译 与/或；对齐 AST 的真值语义。
         if symbol == "and":
             return right if self._is_truthy(left) else left
         if symbol == "or":

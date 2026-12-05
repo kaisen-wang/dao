@@ -1,5 +1,5 @@
 """
-特征 (Trait) 系统测试
+特 (Trait) 系统测试
 """
 
 import sys
@@ -32,7 +32,7 @@ def run(source: str) -> str:
 class TestTraitBasics:
     def test_trait_decl(self):
         """测试特征声明"""
-        source = """特征 可绘制
+        source = """特 可绘制
     函数 draw()
         打印("Drawing")
 """
@@ -40,12 +40,12 @@ class TestTraitBasics:
 
     def test_class_implements_trait(self):
         """测试类实现特征"""
-        source = """特征 可绘制
+        source = """特 可绘制
     函数 draw()
         打印("Default drawing")
 
 类型 圆形
-    实现 可绘制
+    实 可绘制
     函数 draw()
         打印("Drawing a circle")
 
@@ -57,21 +57,21 @@ c.draw()
 
     def test_trait_multiple_methods(self):
         """测试特征包含多个方法"""
-        source = """特征 形状
+        source = """特 形状
     函数 area()
-        返回 0
+        返 0
     函数 perimeter()
-        返回 0
+        返 0
 
 类型 矩形
-    实现 形状
+    实 形状
     初始化(宽度, 高度)
-        本对象.width = 宽度
-        本对象.height = 高度
+        本.width = 宽度
+        本.height = 高度
     函数 area()
-        返回 本对象.width * 本对象.height
+        返 本.width * 本.height
     函数 perimeter()
-        返回 2 * (本对象.width + 本对象.height)
+        返 2 * (本.width + 本.height)
 
 定义 r = 矩形(5, 3)
 打印(r.area())
@@ -83,15 +83,15 @@ c.draw()
 
     def test_class_implements_multiple_traits(self):
         """测试类实现多个特征"""
-        source = """特征 可绘制
+        source = """特 可绘制
     函数 draw()
         打印("Default drawing")
-特征 可缩放
+特 可缩放
     函数 scale(比例)
         打印("Default scaling")
 
 类型 圆形
-    实现 可绘制, 可缩放
+    实 可绘制, 可缩放
     函数 draw()
         打印("Drawing a circle")
     函数 scale(比例)
@@ -107,12 +107,12 @@ c.scale(2.0)
 
     def test_trait_with_inheritance(self):
         """测试特征与继承结合"""
-        source = """特征 可绘制
+        source = """特 可绘制
     函数 draw()
         打印("Default drawing")
 
 类型 图形
-    实现 可绘制
+    实 可绘制
     函数 draw()
         打印("Drawing generic shape")
 
@@ -131,12 +131,7 @@ c.draw()
 
     def test_trait_implementation_missing_method(self):
         """测试类未实现特征抽象方法时的错误"""
-        source = """特征 可绘制
-    抽象 draw()
-
-类型 圆形
-    实现 可绘制
-"""
+        source = "特 可绘制\n    抽象 draw()\n\n类型 圆形\n    实 可绘制\n"
         try:
             run(source)
             assert False, "应该抛出类型错误"
@@ -146,7 +141,7 @@ c.draw()
     def test_trait_not_found(self):
         """测试引用不存在的特征"""
         source = """类型 圆形
-    实现 不存在的特征
+    实 不存在的特征
     函数 draw()
         打印("Drawing")
 """
@@ -158,13 +153,13 @@ c.draw()
 
     def test_trait_static_methods(self):
         """测试特征中的静态方法"""
-        source = """特征 可序列化
-    静态 函数 from_json(字符串)
+        source = """特 可序列化
+    静 函数 from_json(字符串)
         打印("Parsing: " + 字符串)
 
 类型 用户
-    实现 可序列化
-    静态 函数 from_json(字符串)
+    实 可序列化
+    静 函数 from_json(字符串)
         打印("User from: " + 字符串)
 
 用户.from_json('{"name": "张三"}')

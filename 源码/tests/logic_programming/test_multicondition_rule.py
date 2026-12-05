@@ -51,7 +51,8 @@ class TestMultiConditionRuleParsing:
             "    事实: 父母(\"甲\", \"乙\")\n"
             "    事实: 父母(\"乙\", \"丙\")\n"
             "    规则: 祖孙(?祖, ?孙) 如果 "
-            "父母(?祖, ?中) 并且 父母(?中, ?孙)\n"
+            """父母(?祖, ?中) 与 父母(?中, ?孙)
+"""
         )
         assert len(block.rules) == 1
         body = block.rules[0].body
@@ -62,7 +63,8 @@ class TestMultiConditionRuleParsing:
         block = parse_block(
             "逻辑 家\n"
             "    规则: 曾祖孙(?曾祖, ?曾孙) 如果 "
-            "父母(?曾祖, ?父) 并且 父母(?父, ?子) 并且 父母(?子, ?曾孙)\n"
+            """父母(?曾祖, ?父) 与 父母(?父, ?子) 与 父母(?子, ?曾孙)
+"""
         )
         body = block.rules[0].body
         assert len(body) == 3
@@ -78,8 +80,10 @@ class TestMultiConditionQueries:
             "    事实: 父母(\"甲\", \"乙\")\n"
             "    事实: 父母(\"乙\", \"丙\")\n"
             "    规则: 祖孙(?祖, ?孙) 如果 "
-            "父母(?祖, ?中) 并且 父母(?中, ?孙)\n"
-            "定义 r = 查询(家, 祖孙(?祖, ?孙))\n"
+            """父母(?祖, ?中) 与 父母(?中, ?孙)
+"""
+            """定义 r = 查(家, 祖孙(?祖, ?孙))
+"""
         )
         results = interpreter.global_env.get("r")
         assert len(results) == 1
@@ -95,8 +99,10 @@ class TestMultiConditionQueries:
             '    事实: 父母("乙", "丙")\n'
             '    事实: 父母("丙", "丁")\n'
             "    规则: 曾祖孙(?曾祖, ?曾孙) 如果 "
-            "父母(?曾祖, ?父) 并且 父母(?父, ?子) 并且 父母(?子, ?曾孙)\n"
-            "定义 r = 查询(家, 曾祖孙(?曾祖, ?曾孙))\n"
+            """父母(?曾祖, ?父) 与 父母(?父, ?子) 与 父母(?子, ?曾孙)
+"""
+            """定义 r = 查(家, 曾祖孙(?曾祖, ?曾孙))
+"""
         )
         results = interpreter.global_env.get("r")
         assert len(results) == 1
@@ -112,8 +118,10 @@ class TestMultiConditionQueries:
             '    事实: 父母("甲", "乙")\n'
             '    事实: 父母("乙", "丙")\n'
             "    规则: 祖孙(?祖, ?孙) 如果 "
-            "父母(?祖, ?中) 并且 父母(?中, ?孙)\n"
-            '定义 r = 查询(家, 祖孙("甲", ?孙))\n'
+            """父母(?祖, ?中) 与 父母(?中, ?孙)
+"""
+            """定义 r = 查(家, 祖孙("甲", ?孙))
+"""
         )
         results = interpreter.global_env.get("r")
         assert len(results) == 1
@@ -126,8 +134,10 @@ class TestMultiConditionQueries:
             '    事实: 父母("甲", "乙")\n'
             '    事实: 父母("乙", "丙")\n'
             "    规则: 祖孙(?祖, ?孙) 如果 "
-            "父母(?祖, ?中) 并且 父母(?中, ?孙)\n"
-            "定义 r = 查询(家, 祖孙(?谁, ?后代))\n"
+            """父母(?祖, ?中) 与 父母(?中, ?孙)
+"""
+            """定义 r = 查(家, 祖孙(?谁, ?后代))
+"""
         )
         results = interpreter.global_env.get("r")
         assert len(results) == 1
@@ -144,7 +154,8 @@ class TestRegressions:
             '    事实: 父母("甲", "乙")\n'
             '    事实: 父母("乙", "丙")\n'
             '    规则: 孩子(?父) 如果 父母(?父, "乙")\n'
-            "定义 r = 查询(家, 孩子(?父))\n"
+            """定义 r = 查(家, 孩子(?父))
+"""
         )
         results = interpreter.global_env.get("r")
         assert len(results) == 1

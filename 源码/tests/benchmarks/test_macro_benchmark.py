@@ -192,11 +192,11 @@ def benchmark_end_to_end():
     print(f"   平均: {stats['avg_ms']:.3f}ms, P95: {stats['p95_ms']:.3f}ms\n")
 
     # 测试3：用户自定义宏端到端
-    source_自定义 = '''
-定义宏 双倍(x)
-    返回 引述 $x * 2
+    source_自定义 = """
+宏 双倍(x)
+    返 引 $x * 2
 结果 = !双倍(21)
-    '''
+    """
     stats = measure_time(
         lambda: Interpreter().execute(Parser(Lexer(source_自定义).tokenize()).parse()),
         100,

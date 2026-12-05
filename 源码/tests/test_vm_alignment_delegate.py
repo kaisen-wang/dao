@@ -35,7 +35,9 @@ class TestDelegateStmt反汇编:
         assert "AssertStmt" in 文本
 
     def test_默认参数函数显示节点类名(self):
-        文本 = _反汇编("函数 f(a, b=2)\n    返回 a+b\nf(1)")
+        文本 = _反汇编("""函数 f(a, b=2)
+    返 a+b
+f(1)""")
         assert "DELEGATE_STMT" in 文本
         assert "FunctionDecl" in 文本
 

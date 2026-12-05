@@ -109,7 +109,7 @@ class LogicProgrammingParser:
         )
 
     def parse_logic_rule(self) -> LogicRule:
-        """解析规则声明：规则: 祖父母(?祖, ?孙) 如果 父母(?祖, ?父) 并且 父母(?父, ?孙)"""
+        """解析规则声明：规则: 祖父母(?祖, ?孙) 如果 父母(?祖, ?父) 与 父母(?父, ?孙)"""
         token = self.advance()  # 消费 规则
 
         # 消费冒号
@@ -161,7 +161,7 @@ class LogicProgrammingParser:
     def parse_logic_negation(self) -> LogicNegation:
         """解析逻辑否定：非 已封禁(?用户)"""
         token = self.advance()  # 消费 非
-        # 只解析单个条件，不能让表达式层吞掉后继的「并且」。
+        # 只解析单个条件，不能让表达式层吞掉后继的「与」。
         # parse_pipe → parse_or → parse_and 会把相邻条件合并成 BinaryOp，
         # 使规则体只剩下单个节点，多条件链因此丢失。
         negated_expr = self.parse_not()
@@ -172,8 +172,8 @@ class LogicProgrammingParser:
         )
 
     def parse_logic_cut(self) -> LogicCut:
-        """解析剪枝操作符：剪枝"""
-        token = self.advance()  # 消费 剪枝
+        """解析剪操作符：剪"""
+        token = self.advance()  # 消费 剪
         return LogicCut(line=token.line, column=token.column)
 
     def parse_logic_rule_body_expr(self):
@@ -182,12 +182,12 @@ class LogicProgrammingParser:
         ``在范围`` 属于中缀语法：调用本方法时变量名已被解析为 ``left``，
         检测到 ``在范围`` 后把变量名传给 :meth:`parse_logic_constraint`。
         """
-        # 停在「并且」之前：规则体由 parse_logic_rule 的外层循环按「并且」
-        # 逐个拆分。若沿用 parse_pipe，其内部的 parse_and 会把所有用「并且」
+        # 停在「与」之前：规则体由 parse_logic_rule 的外层循环按「与」
+        # 逐个拆分。若沿用 parse_pipe，其内部的 parse_and 会把所有用「与」
         # 相连的条件吞并成一个 BinaryOp，解释器无法识别该节点，导致规则体
         # 变成空列表（多条件规则查询返回空绑定字典）。
-        # parse_not 覆盖了谓词调用、比较、算术等条件语法，且不会消费「并且」
-        # /「或者」/「如果」；「在范围」不是比较运算符，仍留到下方处理。
+        # parse_not 覆盖了谓词调用、比较、算术等条件语法，且不会消费「与」
+        # /「或」/「如果」；「在范围」不是比较运算符，仍留到下方处理。
         left = self.parse_not()
         if self.current.type == TokenType.在范围:
             return self.parse_logic_constraint(left)
@@ -220,7 +220,7 @@ class LogicProgrammingParser:
     def _parse_constraint_bound(self, label: str) -> int:
         """解析并校验约束边界，返回整数值。
 
-        仅解析一元级别，避免把后续的 ``并且`` 等中缀运算符吞入边界表达式。
+        仅解析一元级别，避免把后续的 ``与`` 等中缀运算符吞入边界表达式。
         """
         expr = self.parse_unary()
 

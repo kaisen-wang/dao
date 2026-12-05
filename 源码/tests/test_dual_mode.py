@@ -67,7 +67,10 @@ class TestDualMode:
         assert run_interpreter(src) == run_vm(src)
 
     def test_function(self):
-        src = "函数 f(x)\n  返回 x + 1\n\nf(5)"
+        src = """函数 f(x)
+  返 x + 1
+
+f(5)"""
         assert run_interpreter(src) == run_vm(src)
 
     def test_list(self):
@@ -93,7 +96,9 @@ class TestDualModeUndefinedVariable:
         assert_dual_both_error("定义 x = 1\nx + 不存在的变量")
 
     def test_undefined_variable_in_function(self):
-        assert_dual_both_error("函数 f()\n  返回 不存在的变量\nf()")
+        assert_dual_both_error("""函数 f()
+  返 不存在的变量
+f()""")
 
 
 class TestDualModeBreakContinue:
@@ -145,13 +150,20 @@ class TestDualModeClosure:
     """闭包：函数捕获外部变量。"""
 
     def test_closure_captures_variable(self):
-        src = "定义 x = 10\n函数 f()\n  返回 x + 1\nf()"
+        src = """定义 x = 10
+函数 f()
+  返 x + 1
+f()"""
         assert_dual_equal(src)
         assert run_interpreter(src) == 11
 
     def test_closure_sees_updated_variable(self):
         # 捕获应按引用共享：函数定义后外部变量被修改，闭包应看到新值。
-        src = "定义 x = 10\n函数 f()\n  返回 x + 1\nx = 20\nf()"
+        src = """定义 x = 10
+函数 f()
+  返 x + 1
+x = 20
+f()"""
         assert_dual_equal(src)
         assert run_interpreter(src) == 21
 
@@ -160,7 +172,8 @@ class TestDualModeClosure:
             "定义 计数 = 0\n"
             "函数 递增()\n"
             "  计数 = 计数 + 1\n"
-            "  返回 计数\n"
+            """  返 计数
+"""
             "递增()\n递增()"
         )
         assert_dual_equal(src)
@@ -171,8 +184,10 @@ class TestDualModeClosure:
             "函数 外层()\n"
             "  定义 y = 5\n"
             "  函数 内层()\n"
-            "    返回 y + 1\n"
-            "  返回 内层()\n"
+            """    返 y + 1
+"""
+            """  返 内层()
+"""
             "外层()"
         )
         assert_dual_equal(src)
@@ -182,8 +197,10 @@ class TestDualModeClosure:
         src = (
             "函数 外层(x)\n"
             "  函数 内层()\n"
-            "    返回 x + 1\n"
-            "  返回 内层()\n"
+            """    返 x + 1
+"""
+            """  返 内层()
+"""
             "外层(5)"
         )
         assert_dual_equal(src)
@@ -194,8 +211,10 @@ class TestDualModeClosure:
             "函数 外层()\n"
             "  定义 y = 5\n"
             "  函数 内层()\n"
-            "    返回 y + 1\n"
-            "  返回 内层\n"
+            """    返 y + 1
+"""
+            """  返 内层
+"""
             "定义 g = 外层()\n"
             "g()"
         )
@@ -224,7 +243,9 @@ class TestDualModeBuiltins:
         assert_dual_equal('整数("42")')
 
     def test_builtin_inside_function(self):
-        src = "函数 f()\n  返回 长度([1, 2])\nf()"
+        src = """函数 f()
+  返 长度([1, 2])
+f()"""
         assert_dual_equal(src)
         assert run_interpreter(src) == 2
 
@@ -236,15 +257,23 @@ class TestDualModeErrorPropagation:
     """错误传播：函数内部错误应向外抛出，两种模式一致报错。"""
 
     def test_undefined_variable_propagates(self):
-        assert_dual_both_error("函数 f()\n  返回 不存在的变量\nf()")
+        assert_dual_both_error("""函数 f()
+  返 不存在的变量
+f()""")
 
     def test_division_by_zero_propagates(self):
-        assert_dual_both_error("函数 f()\n  返回 1 / 0\nf()")
+        assert_dual_both_error("""函数 f()
+  返 1 / 0
+f()""")
 
     def test_nested_call_error_propagates(self):
         assert_dual_both_error(
-            "函数 内层()\n  返回 不存在的变量\n"
-            "函数 外层()\n  返回 内层()\n"
+            """函数 内层()
+  返 不存在的变量
+"""
+            """函数 外层()
+  返 内层()
+"""
             "外层()"
         )
 
@@ -282,8 +311,12 @@ class TestDualModeNestedAndRecursiveCalls:
 
     def test_nested_function_calls(self):
         src = (
-            "函数 加一(x)\n  返回 x + 1\n"
-            "函数 加二(x)\n  返回 加一(加一(x))\n"
+            """函数 加一(x)
+  返 x + 1
+"""
+            """函数 加二(x)
+  返 加一(加一(x))
+"""
             "加二(5)"
         )
         assert_dual_equal(src)
@@ -293,8 +326,10 @@ class TestDualModeNestedAndRecursiveCalls:
         src = (
             "函数 阶乘(n)\n"
             "  如果 n <= 1\n"
-            "    返回 1\n"
-            "  返回 n * 阶乘(n - 1)\n"
+            """    返 1
+"""
+            """  返 n * 阶乘(n - 1)
+"""
             "阶乘(5)"
         )
         assert_dual_equal(src)
@@ -304,15 +339,21 @@ class TestDualModeNestedAndRecursiveCalls:
         src = (
             "函数 斐波那契(n)\n"
             "  如果 n < 2\n"
-            "    返回 n\n"
-            "  返回 斐波那契(n - 1) + 斐波那契(n - 2)\n"
+            """    返 n
+"""
+            """  返 斐波那契(n - 1) + 斐波那契(n - 2)
+"""
             "斐波那契(8)"
         )
         assert_dual_equal(src)
         assert run_interpreter(src) == 21
 
     def test_forward_reference_between_functions(self):
-        src = "函数 f()\n  返回 g()\n函数 g()\n  返回 5\nf()"
+        src = """函数 f()
+  返 g()
+函数 g()
+  返 5
+f()"""
         assert_dual_equal(src)
         assert run_interpreter(src) == 5
 
@@ -387,9 +428,12 @@ class TestDualModePatternMatching:
         src = (
             "函数 f(x)\n"
             "  匹配 x\n"
-            "    情况 1: 返回 10\n"
-            "    情况 2: 返回 20\n"
-            "  返回 0\n"
+            """    情况 1: 返 10
+"""
+            """    情况 2: 返 20
+"""
+            """  返 0
+"""
             "f(2)"
         )
         assert_dual_equal(src)
@@ -484,13 +528,17 @@ class TestDualModeConcurrencyPrimitives:
         assert_dual_equal(src)
 
     def test_buffered_channel_send_receive(self):
-        src = "定义 c = 通道(2)\n发送 c, 10\n定义 x = 接收 c\nx"
+        src = """定义 c = 通道(2)
+发 c, 10
+定义 x = 收 c
+x"""
         assert_dual_equal(src)
         assert run_interpreter(src) == 10
 
     def test_channel_error_on_send_to_non_channel(self):
         # 两种模式都会因对非通道发送而报错
-        assert_dual_both_error("定义 x = 1\n发送 x, 2")
+        assert_dual_both_error("""定义 x = 1
+发 x, 2""")
 
 
 class TestDualModeConditionalExpr:
@@ -610,7 +658,9 @@ class TestDualModeForRangeLoops:
 
     def test_expression_bounds(self):
         src = (
-            "函数 上界()\n  返回 3\n"
+            """函数 上界()
+  返 3
+"""
             "定义 起点 = 1\n定义 总数 = 0\n"
             "遍历 i 从 起点 到 上界()\n  总数 = 总数 + i\n"
             "总数"
@@ -668,23 +718,35 @@ class TestDualModeFunctionCallsInStatements:
     """函数调用位于声明/赋值/条件/循环中的双模式一致性。"""
 
     def test_declaration_with_call_as_last_statement(self):
-        src = "函数 f()\n  返回 42\n定义 x = f()"
+        src = """函数 f()
+  返 42
+定义 x = f()"""
         assert_dual_equal(src)
         assert run_interpreter(src) == 42
 
     def test_assignment_expression_with_call_as_last_statement(self):
-        src = "函数 f()\n  返回 42\n定义 x = 0\nx = x + f()"
+        src = """函数 f()
+  返 42
+定义 x = 0
+x = x + f()"""
         assert_dual_equal(src)
         assert run_interpreter(src) is None
 
     def test_call_in_if_condition_as_last_statement(self):
-        src = "函数 f()\n  返回 真\n如果 f()\n  1\n否则\n  2"
+        src = """函数 f()
+  返 真
+如果 f()
+  1
+否则
+  2"""
         assert_dual_equal(src)
         assert run_interpreter(src) == 1
 
     def test_call_inside_range_body(self):
         src = (
-            "函数 加一(x)\n  返回 x + 1\n"
+            """函数 加一(x)
+  返 x + 1
+"""
             "定义 总数 = 0\n遍历 i 从 0 到 3\n  总数 = 总数 + 加一(i)\n"
             "总数"
         )

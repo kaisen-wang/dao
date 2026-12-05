@@ -69,7 +69,8 @@ def local_module(tmp_path, monkeypatch):
         "工具",
         "定义 值 = 42\n"
         "函数 加(x)\n"
-        "  返回 x + 1\n"
+        """  返 x + 1
+"""
         "导出 值, 加\n"
         "定义 隐藏 = 99\n",
     )
@@ -167,7 +168,10 @@ def test_export_list_filters_wildcard_import(local_module):
 
 def test_import_inside_function_body(local_module):
     assert vm_output(
-        "函数 f()\n  从 工具 导入 加\n  返回 加(3)\n打印(f())"
+        """函数 f()
+  从 工具 导入 加
+  返 加(3)
+打印(f())"""
     ) == "4\n"
 
 

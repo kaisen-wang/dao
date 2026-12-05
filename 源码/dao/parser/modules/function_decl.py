@@ -215,8 +215,8 @@ class FunctionDeclParser:
 
 
     def parse_return_stmt(self) -> ReturnStmt:
-        """解析返回语句，支持多返回值语法糖：返回 甲, 乙 等价于 返回 (甲, 乙)"""
-        token = self.advance()  # 消费 返回
+        """解析返语句，支持多返值语法糖：返 甲, 乙 等价于 返 (甲, 乙)"""
+        token = self.advance()  # 消费 返
         value = None
         if (
             self.current.type != TokenType.换行

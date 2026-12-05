@@ -45,10 +45,14 @@ def make_package_project(
         encoding="utf-8",
     )
     (project / "主程序.道").write_text(
-        "导出 函数 加(甲, 乙)\n    返回 甲 + 乙\n", encoding="utf-8"
+        """导出 函数 加(甲, 乙)
+    返 甲 + 乙
+""", encoding="utf-8"
     )
     (project / "工具" / "辅助.道").write_text(
-        '导出 函数 助记()\n    返回 "辅助"\n', encoding="utf-8"
+        """导出 函数 助记()
+    返 "辅助"
+""", encoding="utf-8"
     )
     return project
 
@@ -333,7 +337,9 @@ class TestPackageManagerIntegration:
         )
         (pkg / "接入层").mkdir()
         entry = pkg / "接入层" / "入口.道"
-        entry.write_text("导出 函数 测试()\n    返回 1\n", encoding="utf-8")
+        entry.write_text("""导出 函数 测试()
+    返 1
+""", encoding="utf-8")
 
         assert PackageManager(project_dir=str(app)).resolve_module("数学库") == str(entry)
 

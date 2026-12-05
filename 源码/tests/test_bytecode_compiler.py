@@ -26,7 +26,9 @@ class TestBytecodeCompiler:
         assert OpCode.STORE_LOCAL in opcodes
 
     def test_function_decl(self):
-        code = compile_source("函数 f(x)\n  返回 x\n")
+        code = compile_source("""函数 f(x)
+  返 x
+""")
         assert len(code.child_codes) == 1
         assert code.child_codes[0].name == "f"
 
@@ -81,7 +83,9 @@ class TestDisassembler:
         assert "42" in output
 
     def test_disassemble_function(self):
-        code = compile_source("函数 f(x)\n  返回 x\n")
+        code = compile_source("""函数 f(x)
+  返 x
+""")
         disasm = Disassembler()
         output = disasm.disassemble(code)
         assert "f" in output

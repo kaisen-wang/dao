@@ -24,10 +24,9 @@ def parse(source: str):
 
 def test_single_annotation_on_function():
     """单个注解附着在函数声明上，args/kwargs 为空"""
-    src = """\
-@日志
+    src = """@日志
 函数 greet(名字)
-    返回 "你好" + 名字
+    返 "你好" + 名字
 """
     program = parse(src)
     assert len(program.statements) == 1
@@ -44,11 +43,10 @@ def test_single_annotation_on_function():
 
 def test_stacked_annotations_with_args_and_kwargs():
     """多个注解按书写顺序堆叠，位置参数与关键字参数分别解析"""
-    src = """\
-@缓存(10)
+    src = """@缓存(10)
 @计时(标签="热点", 级别=2)
 函数 fib(n)
-    返回 n
+    返 n
 """
     func = parse(src).statements[0]
     assert isinstance(func, FunctionDecl)
@@ -88,10 +86,9 @@ def test_annotation_on_variable_and_class():
 
 def test_annotation_on_async_function():
     """注解可附着在异步函数声明上"""
-    src = """\
-@日志
+    src = """@日志
 异步 函数 抓取(url)
-    返回 url
+    返 url
 """
     func = parse(src).statements[0]
     assert isinstance(func, AsyncFunctionDecl)
@@ -100,14 +97,13 @@ def test_annotation_on_async_function():
 
 def test_class_body_member_annotations():
     """类体内部方法与属性均可带注解"""
-    src = """\
-类型 人
+    src = """类型 人
     @日志
     定义 名字 = "无名"
 
     @缓存(3)
     函数 问候(self)
-        返回 名字
+        返 名字
 """
     cls = parse(src).statements[0]
     assert isinstance(cls, ClassDecl)
@@ -132,10 +128,9 @@ def test_invalid_annotation_attachment_raises_chinese_error():
 
 def test_two_annotations_on_same_line_raises_chinese_error():
     """同一行写两个注解报中文语法错误"""
-    src = """\
-@甲 @乙
+    src = """@甲 @乙
 函数 f()
-    返回 1
+    返 1
 """
     with pytest.raises(语法错误, match="同一行"):
         parse(src)

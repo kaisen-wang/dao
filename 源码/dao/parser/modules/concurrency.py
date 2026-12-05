@@ -3,7 +3,7 @@
 ===================
 
 解析并发编程相关的语法：
-- 异步/等待
+- 异步/待
 - 协程和通道
 - 同步原语
 """
@@ -76,10 +76,10 @@ class ConcurrencyParser:
         )
 
     def parse_await_expr(self) -> AwaitExpr:
-        """解析等待表达式：等待 表达式"""
-        token = self.advance()  # 消费 等待
+        """解析待表达式：待 表达式"""
+        token = self.advance()  # 消费 待
 
-        # 解析等待的表达式
+        # 解析待的表达式
         expression = self.parse_expression()
 
         return AwaitExpr(
@@ -89,10 +89,10 @@ class ConcurrencyParser:
         )
 
     def parse_await_all_expr(self) -> AwaitAllExpr:
-        """解析全部等待表达式：全部(任务1, 任务2, ...)"""
-        token = self.advance()  # 消费 全部
+        """解析全待表达式：全(任务1, 任务2, ...)"""
+        token = self.advance()  # 消费 全
 
-        self.expect(TokenType.左括号, "全部() 需要 '('")
+        self.expect(TokenType.左括号, "全() 需要 '('")
 
         expressions = []
         while self.current.type != TokenType.右括号:
@@ -102,7 +102,7 @@ class ConcurrencyParser:
             if not self.match(TokenType.逗号):
                 break
 
-        self.expect(TokenType.右括号, "全部() 需要 ')'")
+        self.expect(TokenType.右括号, "全() 需要 ')'")
 
         return AwaitAllExpr(
             expressions=expressions,
@@ -111,10 +111,10 @@ class ConcurrencyParser:
         )
 
     def parse_await_race_expr(self) -> AwaitRaceExpr:
-        """解析竞速等待表达式：竞速(任务1, 任务2, ...)"""
-        token = self.advance()  # 消费 竞速
+        """解析竞待表达式：竞(任务1, 任务2, ...)"""
+        token = self.advance()  # 消费 竞
 
-        self.expect(TokenType.左括号, "竞速() 需要 '('")
+        self.expect(TokenType.左括号, "竞() 需要 '('")
 
         expressions = []
         while self.current.type != TokenType.右括号:
@@ -124,7 +124,7 @@ class ConcurrencyParser:
             if not self.match(TokenType.逗号):
                 break
 
-        self.expect(TokenType.右括号, "竞速() 需要 ')'")
+        self.expect(TokenType.右括号, "竞() 需要 ')'")
 
         return AwaitRaceExpr(
             expressions=expressions,
@@ -168,8 +168,8 @@ class ConcurrencyParser:
         )
 
     def parse_send_stmt(self) -> SendStmt:
-        """解析发送语句：发送 通道 数据"""
-        token = self.advance()  # 消费 发送
+        """解析发语句：发 通道 数据"""
+        token = self.advance()  # 消费 发
 
         # 解析通道表达式
         channel = self.parse_expression()
@@ -177,7 +177,7 @@ class ConcurrencyParser:
         # 可选的逗号分隔符
         self.match(TokenType.逗号)
 
-        # 解析要发送的值
+        # 解析要发的值
         value = self.parse_expression()
 
         self.match(TokenType.换行)
@@ -190,8 +190,8 @@ class ConcurrencyParser:
         )
 
     def parse_receive_expr(self) -> ReceiveExpr:
-        """解析接收表达式：接收 通道"""
-        token = self.advance()  # 消费 接收
+        """解析收表达式：收 通道"""
+        token = self.advance()  # 消费 收
 
         # 解析通道表达式
         channel = self.parse_expression()
@@ -203,8 +203,8 @@ class ConcurrencyParser:
         )
 
     def parse_select_stmt(self) -> SelectStmt:
-        """解析选择语句：选择 ..."""
-        token = self.advance()  # 消费 选择
+        """解析选语句：选 ..."""
+        token = self.advance()  # 消费 选
 
         # 道语言不支持花括号语法，只支持缩进块语法
         has_braces = False
@@ -240,7 +240,7 @@ class ConcurrencyParser:
                 break
 
             if self.current.type == TokenType.情况:
-                # 新语法风格：情况 接收 通道 作为 变量:
+                # 新语法风格：情况 收 通道 作为 变量:
                 self.advance()  # 消费 情况
 
                 case_type = None
@@ -249,10 +249,10 @@ class ConcurrencyParser:
                 timeout_value = None
 
                 if self.current.type == TokenType.接收:
-                    # 接收情况：情况 接收 通道 as 变量
+                    # 收情况：情况 收 通道 as 变量
                     case_type = "receive"
 
-                    self.advance()  # 消费 接收
+                    self.advance()  # 消费 收
                     channel = self.parse_expression()
 
                     # 可选的 as 子句
@@ -261,24 +261,24 @@ class ConcurrencyParser:
                         variable = var_token.value
 
                 elif self.current.type == TokenType.超时:
-                    # 超时情况：情况 超时(秒数)
+                    # 超情况：情况 超(秒数)
                     case_type = "timeout"
 
-                    self.advance()  # 消费 超时
-                    self.expect(TokenType.左括号, "超时() 需要 '('")
+                    self.advance()  # 消费 超
+                    self.expect(TokenType.左括号, "超() 需要 '('")
                     timeout_value = self.parse_expression()
-                    self.expect(TokenType.右括号, "超时() 需要 ')'")
+                    self.expect(TokenType.右括号, "超() 需要 ')'")
 
                 else:
                     raise 语法错误(
-                        f"选择分支必须是 '接收' 或 '超时'，但得到 {self.current.type.name}",
+                        f"选分支必须是 '收' 或 '超'，但得到 {self.current.type.name}",
                         self.current.line,
                         self.current.column,
                         self.source,
                     )
 
                 # 解析分支体
-                self.expect(TokenType.冒号, "选择分支需要 ':'")
+                self.expect(TokenType.冒号, "选分支需要 ':'")
                 # 可选的换行，接受缩进或直接解析
                 if not self.match(TokenType.换行):
                     self.skip_newlines()
@@ -306,39 +306,39 @@ class ConcurrencyParser:
 
             elif self.current.type == TokenType.当:
                 # 语法风格支持两种：
-                # 1. 当 变量 = 接收 通道 （接收消息）
+                # 1. 当 变量 = 收 通道 （收消息）
                 # 2. 当 条件 （直接条件判断）
                 self.advance()  # 消费 当
 
-                # 检查是否是 "当 超时(秒数)" 语法
+                # 检查是否是 "当 超(秒数)" 语法
                 if (
                     self.current.type == TokenType.超时
                     and self.peek().type == TokenType.左括号
                 ):
-                    # 语法3：当 超时(秒数)
+                    # 语法3：当 超(秒数)
                     case_type = "timeout"
                     variable = None
                     channel = None
 
-                    self.advance()  # 消费 超时
-                    self.expect(TokenType.左括号, "超时() 需要 '('")
+                    self.advance()  # 消费 超
+                    self.expect(TokenType.左括号, "超() 需要 '('")
                     timeout_value = self.parse_expression()
-                    self.expect(TokenType.右括号, "超时() 需要 ')'")
+                    self.expect(TokenType.右括号, "超() 需要 ')'")
                 elif (
                     self.current.type == TokenType.标识符
                     and self.peek().type == TokenType.赋值
                     and self.peek(2).type == TokenType.接收
                 ):
-                    # 语法1：当 变量 = 接收 通道
+                    # 语法1：当 变量 = 收 通道
                     case_type = "receive"
 
-                    # 解析变量 = 接收 通道
+                    # 解析变量 = 收 通道
                     var_token = self.expect(TokenType.标识符, "需要变量名")
                     variable = var_token.value
 
                     self.expect(TokenType.赋值, "需要 '='")
 
-                    self.expect(TokenType.接收, "需要 '接收'")
+                    self.expect(TokenType.接收, "需要 '收'")
 
                     channel = self.parse_expression()
                 else:
@@ -378,44 +378,11 @@ class ConcurrencyParser:
 
                 cases.append(select_case)
 
-            elif self.current.type == TokenType.默认:
-                # 旧语法风格：默认
-                self.advance()  # 消费 默认
-
-                case_type = "timeout"
-                variable = None
-                channel = None
-                timeout_value = None  # 无限超时
-
-                self.skip_newlines()
-
-                # 解析分支体（缩进块）
-                if self.current.type == TokenType.缩进:
-                    body = self.read_block_no_consume()
-                else:
-                    # 解析单个语句作为块
-                    body = []
-                    stmt = self.parse_statement()
-                    if stmt:
-                        body.append(stmt)
-
-                # 创建 SelectCase 节点
-                select_case = SelectCase(
-                    type=case_type,
-                    channel=channel,
-                    variable=variable,
-                    timeout_value=timeout_value,
-                    body=body,
-                    line=token.line,
-                    column=token.column,
-                )
-                cases.append(select_case)
-
             else:
-                # 如果是回退 token，检查是分支结束还是选择块结束
+                # 如果是回退 token，检查是分支结束还是选块结束
                 if self.current.type == TokenType.回退:
                     if block_indent is not None and self.current.value <= block_indent:
-                        # 回退到情况语句层级 → 选择块结束
+                        # 回退到情况语句层级 → 选块结束
                         self.advance()  # 消费回退，避免外层 parse_block 误判
                         break
                     else:
@@ -424,7 +391,7 @@ class ConcurrencyParser:
                         continue
                 else:
                     raise 语法错误(
-                        f"选择分支必须是 '情况'、'当' 或 '默认'，但得到 {self.current.type.name}",
+                        f"选分支必须是 '情况' 或 '当'，但得到 {self.current.type.name}",
                         self.current.line,
                         self.current.column,
                         self.source,
@@ -432,7 +399,7 @@ class ConcurrencyParser:
 
         # 匹配可选的右花括号
         if has_braces:
-            self.expect(TokenType.右花括号, "选择语句需要 '}'")
+            self.expect(TokenType.右花括号, "选语句需要 '}'")
 
         return SelectStmt(
             cases=cases,

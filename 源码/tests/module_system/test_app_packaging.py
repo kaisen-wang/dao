@@ -48,7 +48,9 @@ def make_app_project(
         '从 数学库 导入 加\n打印(加(2, 3))\n', encoding="utf-8"
     )
     (project / "工具" / "辅助.道").write_text(
-        '导出 函数 助记()\n    返回 "辅助"\n', encoding="utf-8"
+        """导出 函数 助记()
+    返 "辅助"
+""", encoding="utf-8"
     )
     if with_dep:
         pkg = project / "道包" / "数学库"
@@ -57,7 +59,9 @@ def make_app_project(
             "名称 数学库\n版本 1.0.0\n入口 主程序\n", encoding="utf-8"
         )
         (pkg / "主程序.道").write_text(
-            "导出 函数 加(甲, 乙)\n    返回 甲 + 乙\n", encoding="utf-8"
+            """导出 函数 加(甲, 乙)
+    返 甲 + 乙
+""", encoding="utf-8"
         )
     return project
 

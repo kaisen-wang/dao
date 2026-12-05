@@ -133,7 +133,10 @@ class TestInterpreterFunctions:
     """函数测试"""
 
     def test_function_call(self):
-        source = '函数 加(甲, 乙)\n    返回 甲 + 乙\n打印(加(3, 4))\n'
+        source = """函数 加(甲, 乙)
+    返 甲 + 乙
+打印(加(3, 4))
+"""
         output = capture_output(source)
         assert output.strip() == "7"
 
@@ -146,9 +149,11 @@ class TestInterpreterFunctions:
         source = (
             '函数 阶乘(n)\n'
             '    如果 n <= 1\n'
-            '        返回 1\n'
+            """        返 1
+"""
             '    否则\n'
-            '        返回 n * 阶乘(n - 1)\n'
+            """        返 n * 阶乘(n - 1)
+"""
             '打印(阶乘(5))\n'
         )
         output = capture_output(source)
@@ -157,7 +162,8 @@ class TestInterpreterFunctions:
     def test_closure(self):
         source = (
             '函数 创建加法器(n)\n'
-            '    返回 函数(x) => x + n\n'
+            """    返 函数(x) => x + n
+"""
             '定义 加五 = 创建加法器(5)\n'
             '打印(加五(3))\n'
         )
@@ -177,8 +183,10 @@ class TestInterpreterFunctions:
             '定义 处理 = 函数(x) =>\n'
             '    定义 结果 = x * x\n'
             '    如果 结果 > 100\n'
-            '        返回 100\n'
-            '    返回 结果\n'
+            """        返 100
+"""
+            """    返 结果
+"""
             '打印(处理(5))\n'
             '打印(处理(15))\n'
         )
@@ -189,7 +197,8 @@ class TestInterpreterFunctions:
         source = (
             '定义 取值 = 函数 =>\n'
             '    定义 x = 42\n'
-            '    返回 x\n'
+            """    返 x
+"""
             '打印(取值())\n'
         )
         output = capture_output(source)
@@ -198,8 +207,10 @@ class TestInterpreterFunctions:
     def test_lambda_block_closure(self):
         source = (
             '函数 创建乘法器(倍数)\n'
-            '    返回 函数(x) =>\n'
-            '        返回 x * 倍数\n'
+            """    返 函数(x) =>
+"""
+            """        返 x * 倍数
+"""
             '定义 双倍 = 创建乘法器(2)\n'
             '定义 三倍 = 创建乘法器(3)\n'
             '打印(双倍(5))\n'
@@ -237,39 +248,47 @@ class TestInterpreterErrorHandling:
             run('打印(未定义变量)\n')
 
     def test_try_catch(self):
-        source = '尝试\n    抛出 "测试错误"\n捕获 错误\n    打印("已捕获")\n'
+        source = """试
+    抛 "测试错误"
+捕 错误
+    打印("已捕获")
+"""
         output = capture_output(source)
         assert output.strip() == "已捕获"
 
     def test_try_finally(self):
-        source = '尝试\n    打印("尝试")\n最终\n    打印("最终")\n'
+        source = """试
+    打印("尝试")
+最终
+    打印("最终")
+"""
         output = capture_output(source)
         assert "尝试" in output
         assert "最终" in output
 
     def test_catch_rich_info_dot_access(self):
         """捕获的错误应支持 .信息 .行 等属性访问"""
-        source = '''类型 业务错误 继承自 错误
+        source = """类型 业务错误 继承自 错误
 函数 可能出错()
-    抛出 业务错误("发生错误")
-尝试
+    抛 业务错误("发生错误")
+试
     可能出错()
-捕获 err
+捕 err
     打印(err.信息)
     打印(err.行)
-'''
+"""
         output = capture_output(source)
         lines = output.strip().splitlines()
         assert "发生错误" in lines[0]
 
     def test_catch_throw_dao_error(self):
         """捕获 抛出 的 DaoError 应保留字段访问"""
-        source = '''尝试
-    抛出 "测试消息"
-捕获 err
+        source = """试
+    抛 "测试消息"
+捕 err
     打印(文本(err))
     打印(err.行)
-'''
+"""
         output = capture_output(source)
         lines = output.strip().splitlines()
         assert "测试消息" in lines[0]

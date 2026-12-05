@@ -34,7 +34,9 @@ def make_library(root: Path) -> Path:
         "名称 数学库\n版本 1.0.0\n入口 主程序\n", encoding="utf-8"
     )
     (project / "主程序.道").write_text(
-        "导出 函数 加(甲, 乙)\n    返回 甲 + 乙\n", encoding="utf-8"
+        """导出 函数 加(甲, 乙)
+    返 甲 + 乙
+""", encoding="utf-8"
     )
     return project
 

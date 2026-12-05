@@ -77,7 +77,9 @@ class TestTypeAnnotationParsing:
 
 class TestFunctionTypeAnnotation:
     def test_function_with_param_types(self):
-        ast = parse("函数 加(x: 数值, y: 数值)\n  返回 x\n")
+        ast = parse("""函数 加(x: 数值, y: 数值)
+  返 x
+""")
         stmt = ast.statements[0]
         assert isinstance(stmt, FunctionDecl)
         assert len(stmt.param_type_annotations) == 2
@@ -85,21 +87,27 @@ class TestFunctionTypeAnnotation:
         assert stmt.param_type_annotations[1].name == "数值"
 
     def test_function_with_return_type(self):
-        ast = parse("函数 f(x) -> 数值\n  返回 x\n")
+        ast = parse("""函数 f(x) -> 数值
+  返 x
+""")
         stmt = ast.statements[0]
         assert isinstance(stmt, FunctionDecl)
         assert isinstance(stmt.return_type, BasicTypeAnnotation)
         assert stmt.return_type.name == "数值"
 
     def test_function_with_param_and_return_types(self):
-        ast = parse("函数 f(x: 文本) -> 数值\n  返回 1\n")
+        ast = parse("""函数 f(x: 文本) -> 数值
+  返 1
+""")
         stmt = ast.statements[0]
         assert isinstance(stmt, FunctionDecl)
         assert stmt.param_type_annotations[0].name == "文本"
         assert stmt.return_type.name == "数值"
 
     def test_function_without_type_annotations(self):
-        ast = parse("函数 f(x)\n  返回 x\n")
+        ast = parse("""函数 f(x)
+  返 x
+""")
         stmt = ast.statements[0]
         assert isinstance(stmt, FunctionDecl)
         assert all(t is None for t in stmt.param_type_annotations)
@@ -142,7 +150,9 @@ class TestBackwardCompatibility:
         assert stmt.name == "x"
 
     def test_function_without_annotations(self):
-        ast = parse("函数 f(x, y)\n  返回 x\n")
+        ast = parse("""函数 f(x, y)
+  返 x
+""")
         stmt = ast.statements[0]
         assert stmt.return_type is None
         assert all(t is None for t in stmt.param_type_annotations)

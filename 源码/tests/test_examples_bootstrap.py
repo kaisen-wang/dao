@@ -122,7 +122,7 @@ class Test自举自检:
         结果 = 运行道脚本(SELF_CHECK, 标准输入=b"abc")
         输出 = 合并输出(结果).decode("utf-8", errors="replace")
         assert 结果.returncode == 0, 输出
-        assert "关键字数量: 78" in 输出
+        assert "关键字数量: 68" in 输出
         assert "内置函数名示例:" in 输出
         assert "打印" in 输出
         assert '字节长度("你好") = 6' in 输出

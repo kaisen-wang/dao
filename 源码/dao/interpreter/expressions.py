@@ -755,13 +755,13 @@ class ExpressionEvaluator:
 
     def eval_binary_op(self, expr: BinaryOp, env: Environment) -> object:
         """求值二元运算"""
-        if expr.operator == "并且":
+        if expr.operator == "与":
             left = self.eval_expression(expr.left, env)
             if not self._is_truthy(left):
                 return left
             return self.eval_expression(expr.right, env)
 
-        if expr.operator == "或者":
+        if expr.operator == "或":
             left = self.eval_expression(expr.left, env)
             if self._is_truthy(left):
                 return left
@@ -839,7 +839,7 @@ class ExpressionEvaluator:
         match expr.operator:
             case "-":
                 return -operand
-            case "不是":
+            case "非":
                 return not self._is_truthy(operand)
             case _:
                 raise 运行时错误(
@@ -1072,7 +1072,7 @@ class ExpressionEvaluator:
                     if not self._is_truthy(guard_result):
                         continue
 
-                # 执行匹配分支的引述体
+                # 执行匹配分支的引体
                 expanded_body = self._expand_pattern_branch(branch, case_env, macro_info)
                 return self._exec_block(expanded_body, case_env)
 
@@ -1085,12 +1085,12 @@ class ExpressionEvaluator:
         )
 
     def _expand_pattern_branch(self, branch, case_env, macro_info) -> list:
-        """展开模式匹配分支的引述体"""
+        """展开模式匹配分支的引体"""
         import copy
 
         from ..macros.expander import MacroExpander
 
-        # 深拷贝引述体
+        # 深拷贝引体
         body = copy.deepcopy(branch.body.body)
 
         # 收集模式绑定变量和宏参数作为替换映射
@@ -1179,10 +1179,10 @@ class ExpressionEvaluator:
         return expanded
 
     def eval_quote_block(self, expr: QuoteBlock, env: Environment) -> object:
-        """求值引述块：引述 { 代码块 }"""
+        """求值引块：引 { 代码块 }"""
         from ..macros.ast_repr import ASTToData
 
-        # 将引述块内容转换为数据结构，保持原样不执行
+        # 将引块内容转换为数据结构，保持原样不执行
         return ASTToData.convert(expr.body)
 
     def eval_unquote_expr(self, expr: UnquoteExpr, env: Environment) -> object:
@@ -1279,7 +1279,7 @@ class ExpressionEvaluator:
     # ========================
 
     def eval_await(self, expr: AwaitExpr, env: Environment) -> object:
-        """求值等待表达式"""
+        """求值待表达式"""
         from ..builtins.callables import DaoAsyncFunction
         from ..interpreter.concurrency import ConcurrencyEvaluator
 
@@ -1300,7 +1300,7 @@ class ExpressionEvaluator:
         return self._handle_await_result(value)
 
     def eval_await_all(self, expr: AwaitAllExpr, env: Environment) -> object:
-        """求值全部等待表达式"""
+        """求值全待表达式"""
         tasks = [self.eval_expression(e, env) for e in expr.expressions]
 
         # 返回 coroutine，让调用者来运行它
@@ -1328,7 +1328,7 @@ class ExpressionEvaluator:
         return result
 
     def eval_await_race(self, expr: AwaitRaceExpr, env: Environment) -> object:
-        """求值竞速等待表达式"""
+        """求值竞待表达式"""
         tasks = [self.eval_expression(e, env) for e in expr.expressions]
 
         # 返回 coroutine，让调用者来运行它
@@ -1368,7 +1368,7 @@ class ExpressionEvaluator:
         return Channel()
 
     def eval_receive(self, expr: ReceiveExpr, env: Environment) -> object:
-        """求值接收表达式"""
+        """求值收表达式"""
         channel = self.eval_expression(expr.channel, env)
         from ..interpreter.concurrency import BufferedChannel, Channel
 
@@ -1379,7 +1379,7 @@ class ExpressionEvaluator:
         )
 
     def eval_logic_query(self, expr: LogicQuery, env: Environment) -> object:
-        """求值逻辑查询：查询(知识库, 目标)"""
+        """求值逻辑查：查(知识库, 目标)"""
         from ..ast_nodes import FunctionCall
         from ..logic.core import LogicStruct, normalize_term
         from ..logic.solver import Solver
@@ -1390,7 +1390,7 @@ class ExpressionEvaluator:
         else:
             kb = self.eval_expression(expr.knowledge_base, env)
 
-        # 求值查询目标
+        # 求值查目标
         goal = expr.goal
         if isinstance(goal, FunctionCall):
             # 如果是函数调用，解析为逻辑谓词
@@ -1405,7 +1405,7 @@ class ExpressionEvaluator:
 
         # 创建求解器
         solver = Solver(kb)
-        # 求解查询
+        # 求解查
         results = solver.solve(normalized_goal)
         # 将结果转换为字典列表
         return [result.to_dict() for result in results]
@@ -1450,7 +1450,7 @@ class ExpressionEvaluator:
         return ("非", normalized_negated)
 
     def eval_logic_cut(self, expr: LogicCut, env: Environment) -> object:
-        """求值剪枝操作符：剪枝"""
+        """求值剪操作符：剪"""
         return "剪枝"
 
     def eval_logic_constraint(self, expr: LogicConstraint, env: Environment) -> object:
@@ -1467,14 +1467,14 @@ class ExpressionEvaluator:
         return ("约束", expr.variable, expr.operator, expr.bounds)
 
     def _handle_await_result(self, result):
-        """处理等待的结果"""
+        """处理待的结果"""
         if hasattr(result, "__await__"):
             # 检查事件循环是否已经在运行
             import asyncio
 
             try:
                 loop = asyncio.get_running_loop()
-                # 事件循环正在运行，直接返回 coroutine，让调用者来等待
+                # 事件循环正在运行，直接返回 coroutine，让调用者来待
                 return result
             except RuntimeError:
                 # 如果事件循环没有在运行，创建一个新的

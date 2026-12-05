@@ -40,7 +40,8 @@ class TestRestParams:
             "    定义 结果 = 0\n"
             "    遍历 数字 在 数字们\n"
             "        结果 = 结果 + 数字\n"
-            "    返回 结果\n"
+            """    返 结果
+"""
             "打印(求和(1, 2, 3, 4, 5))\n"
         )
         assert output == "15"
@@ -58,7 +59,8 @@ class TestRestParams:
     def test_rest_param_empty(self):
         env = eval_env(
             "函数 f(...args)\n"
-            "    返回 args\n"
+            """    返 args
+"""
             "定义 r = f()\n"
         )
         assert env.get("r") == []
@@ -66,7 +68,8 @@ class TestRestParams:
     def test_rest_param_no_extra(self):
         env = eval_env(
             "函数 f(甲, ...尾)\n"
-            "    返回 尾\n"
+            """    返 尾
+"""
             "定义 r = f(1)\n"
         )
         assert env.get("r") == []

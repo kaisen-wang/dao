@@ -32,18 +32,17 @@ class TestAnnotationIntegration:
 
     def test_function_annotation_wrap_and_replace(self):
         """注解包装函数：返回新函数替换原函数。"""
-        src = """\
-函数 日志(原函数)
+        src = """函数 日志(原函数)
   函数 包装(x)
     打印("调用前")
     结果 = 原函数(x)
     打印("调用后")
-    返回 结果
-  返回 包装
+    返 结果
+  返 包装
 
 @日志
 函数 加一(x)
-  返回 x + 1
+  返 x + 1
 
 加一(5)
 """
@@ -52,15 +51,14 @@ class TestAnnotationIntegration:
 
     def test_annotation_replace_value(self):
         """注解返回非 None 时替换目标值。"""
-        src = """\
-函数 翻倍(f)
+        src = """函数 翻倍(f)
   函数 包装(x)
-    返回 f(x) * 2
-  返回 包装
+    返 f(x) * 2
+  返 包装
 
 @翻倍
 函数 原值(x)
-  返回 x + 1
+  返 x + 1
 
 原值(3)
 """
@@ -70,13 +68,12 @@ class TestAnnotationIntegration:
 
     def test_annotation_returning_none_keeps_original(self):
         """注解返回 None 时保留原对象。"""
-        src = """\
-函数 无操作(f)
-  返回 空
+        src = """函数 无操作(f)
+  返 空
 
 @无操作
 函数 原值(x)
-  返回 x + 1
+  返 x + 1
 
 定义 r = 原值(4)
 r
@@ -85,21 +82,20 @@ r
 
     def test_multiple_annotations_order(self):
         """多注解从下往上依次应用。"""
-        src = """\
-函数 甲(f)
+        src = """函数 甲(f)
   函数 包装(x)
-    返回 "甲(" + f(x) + ")"
-  返回 包装
+    返 "甲(" + f(x) + ")"
+  返 包装
 
 函数 乙(f)
   函数 包装(x)
-    返回 "乙(" + f(x) + ")"
-  返回 包装
+    返 "乙(" + f(x) + ")"
+  返 包装
 
 @甲
 @乙
 函数 名字(x)
-  返回 x
+  返 x
 
 定义 r = 名字("中")
 r
@@ -108,15 +104,14 @@ r
 
     def test_class_annotation(self):
         """类注解可应用且类仍可实例化。"""
-        src = """\
-函数 标记(c)
+        src = """函数 标记(c)
   打印("已注解")
-  返回 空
+  返 空
 
 @标记
 类型 人
   函数 问候()
-    返回 "你好"
+    返 "你好"
 
 定义 p = 人()
 p.问候()
@@ -128,10 +123,9 @@ p.问候()
     def test_undefined_annotation_error(self):
         """未定义的注解抛中文运行时错误。"""
         import pytest
-        src = """\
-@不存在
+        src = """@不存在
 函数 f(x)
-  返回 x
+  返 x
 """
         with pytest.raises(Exception, match="注解"):
             run_source(src)

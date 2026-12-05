@@ -50,9 +50,9 @@ def run_code(source: str, filename: str = "<测试>") -> tuple[object, Interpret
 def test_pattern_macro_literal_match():
     """测试字面量模式匹配"""
     code = """
-定义宏 描述(值) 匹配
-    0 => 引述 "零"
-    _ => 引述 "非零"
+宏 描述(值) 匹配
+    0 => 引 "零"
+    _ => 引 "非零"
 
 结果1 = !描述(0)
 结果2 = !描述(5)
@@ -65,8 +65,8 @@ def test_pattern_macro_literal_match():
 def test_pattern_macro_variable_binding():
     """测试变量绑定模式"""
     code = """
-定义宏 传递(值) 匹配
-    x => 引述 $x
+宏 传递(值) 匹配
+    x => 引 $x
 
 结果 = !传递(42)
 """
@@ -77,8 +77,8 @@ def test_pattern_macro_variable_binding():
 def test_pattern_macro_wildcard():
     """测试通配符模式"""
     code = """
-定义宏 任意(值) 匹配
-    _ => 引述 42
+宏 任意(值) 匹配
+    _ => 引 42
 
 结果 = !任意(999)
 """
@@ -89,9 +89,9 @@ def test_pattern_macro_wildcard():
 def test_pattern_macro_match_order():
     """测试多分支匹配顺序：第一个匹配成功的分支生效"""
     code = """
-定义宏 检查(值) 匹配
-    0 => 引述 "零"
-    _ => 引述 "其他"
+宏 检查(值) 匹配
+    0 => 引 "零"
+    _ => 引 "其他"
 
 结果1 = !检查(0)
 结果2 = !检查(1)
@@ -109,8 +109,8 @@ def test_pattern_macro_match_order():
 def test_pattern_macro_list_destructure():
     """测试列表解构模式"""
     code = """
-定义宏 头部(列表) 匹配
-    [头, ...尾] => 引述 $头
+宏 头部(列表) 匹配
+    [头, ...尾] => 引 $头
 
 结果 = !头部([10, 20, 30])
 """
@@ -121,8 +121,8 @@ def test_pattern_macro_list_destructure():
 def test_pattern_macro_fixed_list():
     """测试固定长度列表模式"""
     code = """
-定义宏 求和(列表) 匹配
-    [x, y] => 引述 $x + $y
+宏 求和(列表) 匹配
+    [x, y] => 引 $x + $y
 
 结果 = !求和([3, 4])
 """
@@ -133,9 +133,9 @@ def test_pattern_macro_fixed_list():
 def test_pattern_macro_empty_list():
     """测试空列表模式"""
     code = """
-定义宏 检查列表(值) 匹配
-    [] => 引述 "空列表"
-    _ => 引述 "非空列表"
+宏 检查列表(值) 匹配
+    [] => 引 "空列表"
+    _ => 引 "非空列表"
 
 结果1 = !检查列表([])
 结果2 = !检查列表([1])
@@ -148,8 +148,8 @@ def test_pattern_macro_empty_list():
 def test_pattern_macro_dict_destructure():
     """测试字典解构模式"""
     code = """
-定义宏 取名(数据) 匹配
-    {"姓名": 名字} => 引述 $名字
+宏 取名(数据) 匹配
+    {"姓名": 名字} => 引 $名字
 
 结果 = !取名({"姓名": "张三"})
 """
@@ -165,10 +165,10 @@ def test_pattern_macro_dict_destructure():
 def test_pattern_macro_guard():
     """测试守卫条件"""
     code = """
-定义宏 分类(值) 匹配
-    x 当 x > 0 => 引述 "正数"
-    x 当 x < 0 => 引述 "负数"
-    _ => 引述 "零"
+宏 分类(值) 匹配
+    x 当 x > 0 => 引 "正数"
+    x 当 x < 0 => 引 "负数"
+    _ => 引 "零"
 
 结果1 = !分类(5)
 结果2 = !分类(-3)
@@ -188,10 +188,10 @@ def test_pattern_macro_guard():
 def test_pattern_macro_type_check():
     """测试类型检查模式"""
     code = """
-定义宏 类型描述(值) 匹配
-    类型:列表 => 引述 "是列表"
-    类型:数值 => 引述 "是数值"
-    _ => 引述 "其他"
+宏 类型描述(值) 匹配
+    类型:列表 => 引 "是列表"
+    类型:数值 => 引 "是数值"
+    _ => 引 "其他"
 
 结果1 = !类型描述([1, 2])
 结果2 = !类型描述(42)
@@ -211,12 +211,12 @@ def test_pattern_macro_type_check():
 def test_pattern_macro_with_normal_macro():
     """测试模式匹配宏与普通宏共存"""
     code = """
-定义宏 加一(x)
-    返回 引述 $x + 1
+宏 加一(x)
+    返 引 $x + 1
 
-定义宏 描述(值) 匹配
-    0 => 引述 "零"
-    _ => 引述 "非零"
+宏 描述(值) 匹配
+    0 => 引 "零"
+    _ => 引 "非零"
 
 结果1 = !加一(5)
 结果2 = !描述(0)
@@ -234,8 +234,8 @@ def test_pattern_macro_with_normal_macro():
 def test_pattern_macro_no_match_error():
     """测试无匹配模式时报错"""
     code = """
-定义宏 严格(值) 匹配
-    0 => 引述 "零"
+宏 严格(值) 匹配
+    0 => 引 "零"
 
 结果 = !严格(5)
 """

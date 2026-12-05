@@ -19,7 +19,9 @@ def make_archive(root: Path, name: str, version: str, deps: str = "") -> str:
     (project / CONFIG_FILENAME).write_text(
         f"名称 {name}\n版本 {version}\n入口 主程序\n{deps}", encoding="utf-8"
     )
-    (project / "主程序.道").write_text("导出 函数 测试()\n    返回 1\n", encoding="utf-8")
+    (project / "主程序.道").write_text("""导出 函数 测试()
+    返 1
+""", encoding="utf-8")
     return pack_project(str(project))
 
 
@@ -127,6 +129,6 @@ class TestIndexMaintenance:
     def test_损坏索引报中文错误(self, tmp_path):
         root = tmp_path / "仓库"
         root.mkdir()
-        (root / INDEX_FILENAME).write_text("不是 JSON", encoding="utf-8")
+        (root / INDEX_FILENAME).write_text('非 JSON', encoding="utf-8")
         with pytest.raises(ValueError, match="索引"):
             RepositoryIndex(root=root).query()

@@ -33,7 +33,6 @@ CONTEXTUAL_KEYWORDS: frozenset[TokenType] = frozenset({
     TokenType.设置,
     # 控制流 / 修饰
     TokenType.步长,
-    TokenType.默认,
     TokenType.静态,
     # 并发编程
     TokenType.异步,
@@ -46,9 +45,8 @@ CONTEXTUAL_KEYWORDS: frozenset[TokenType] = frozenset({
     TokenType.接收,
     TokenType.选择,
     TokenType.超时,
-    TokenType.互斥锁,
     TokenType.同步,
-    # 逻辑编程 / 查询
+    # 逻辑编程 / 查
     TokenType.查询,
     TokenType.事实,
     TokenType.规则,
@@ -64,14 +62,13 @@ _NON_IDENTIFIER_EXPR_KEYWORDS: frozenset[TokenType] = frozenset({
     TokenType.父对象,
     TokenType.类型,
     # 这些关键字在表达式解析器中已有「否则视为标识符」的回退逻辑，
-    # 交给原解析器处理可避免破坏 通道()/接收 通道 等结构语法。
+    # 交给原解析器处理可避免破坏 通道()/收 通道 等结构语法。
     TokenType.通道,
     TokenType.接收,
     TokenType.发送,
-    TokenType.互斥锁,
 })
 
-# 跟在这些 token 后面时，"等待" 是变量名而不是等待表达式的前缀
+# 跟在这些 token 后面时，"待" 是变量名而不是待表达式的前缀
 _NON_EXPR_START: frozenset[TokenType] = frozenset({
     TokenType.换行,
     TokenType.回退,
@@ -111,14 +108,14 @@ class Parser(StatementParser, ExpressionParser, MacroParser, LogicProgrammingPar
 
     优先级（从低到高）：
     1. 管道 (|>)
-    2. 或者
-    3. 并且
-    4. 不是
+    2. 或
+    3. 与
+    4. 非
     5. 比较 (==, !=, <, >, <=, >=, 在, 不在)
     6. 加减 (+, -)
     7. 乘除余 (*, /, %, //)
     8. 幂 (**)
-    9. 一元 (-, 不是)
+    9. 一元 (-, 非)
     10. 调用/成员访问 (f(), obj.x, list[0])
     11. 基本 (字面量, 标识符, 括号表达式)
 
@@ -233,10 +230,10 @@ class Parser(StatementParser, ExpressionParser, MacroParser, LogicProgrammingPar
         ):
             is_value = True
             if token.type in (TokenType.全部, TokenType.竞速, TokenType.查询):
-                # 全部(...) / 竞速(...) / 查询(...) 才是结构语法
+                # 全(...) / 竞(...) / 查(...) 才是结构语法
                 is_value = self.peek().type != TokenType.左括号
             elif token.type == TokenType.等待:
-                # 等待 表达式 才是等待语法；后面是运算符/结束符时是变量名
+                # 待 表达式 才是待语法；后面是运算符/结束符时是变量名
                 is_value = self.peek().type in _NON_EXPR_START
             if is_value:
                 self.advance()
@@ -289,7 +286,7 @@ class Parser(StatementParser, ExpressionParser, MacroParser, LogicProgrammingPar
     def read_block_no_consume(self) -> list[Statement]:
         """读取缩进块，但不消费最后的回退 Token
 
-        用于需要在回退后继续检查的外层解析器（如选择语句）。
+        用于需要在回退后继续检查的外层解析器（如选语句）。
         """
         self.expect(TokenType.缩进, "期望缩进块")
         statements = []

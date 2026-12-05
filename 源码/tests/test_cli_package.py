@@ -42,10 +42,14 @@ def make_library(
         encoding="utf-8",
     )
     (project / "主程序.道").write_text(
-        "导出 函数 加(甲, 乙)\n    返回 甲 + 乙\n", encoding="utf-8"
+        """导出 函数 加(甲, 乙)
+    返 甲 + 乙
+""", encoding="utf-8"
     )
     (project / "工具" / "辅助.道").write_text(
-        "导出 函数 助记()\n    返回 42\n", encoding="utf-8"
+        """导出 函数 助记()
+    返 42
+""", encoding="utf-8"
     )
     return project
 
@@ -138,7 +142,9 @@ def test_版本冲突需强制覆盖(tmp_path):
     (upgraded / "道.配置").write_text(
         "名称 数学库\n版本 2.0.0\n入口 主程序\n", encoding="utf-8"
     )
-    (upgraded / "主程序.道").write_text("导出 函数 加(甲, 乙)\n    返回 甲 + 乙\n", encoding="utf-8")
+    (upgraded / "主程序.道").write_text("""导出 函数 加(甲, 乙)
+    返 甲 + 乙
+""", encoding="utf-8")
     new_archive = tmp_path / "数学库-2.0.0.道包"
     assert run_cli(["pack", str(upgraded), "-o", str(new_archive)], tmp_path).returncode == 0
 

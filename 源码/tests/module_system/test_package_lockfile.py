@@ -21,7 +21,9 @@ def make_library(root: Path, name: str, version: str) -> str:
     (project / "道.配置").write_text(
         f"名称 {name}\n版本 {version}\n入口 主程序\n", encoding="utf-8"
     )
-    (project / "主程序.道").write_text("导出 函数 测试()\n    返回 1\n", encoding="utf-8")
+    (project / "主程序.道").write_text("""导出 函数 测试()
+    返 1
+""", encoding="utf-8")
     return pack_project(str(project))
 
 
@@ -50,7 +52,7 @@ class TestLockFileFormat:
         assert lock.is_empty()
 
     def test_损坏的锁文件报中文错误(self, tmp_path):
-        (tmp_path / LOCK_FILENAME).write_text("{不是 JSON", encoding="utf-8")
+        (tmp_path / LOCK_FILENAME).write_text('{非 JSON', encoding="utf-8")
         with pytest.raises(ValueError, match="锁文件.*损坏|读取失败"):
             LockFile(path=tmp_path / LOCK_FILENAME).entries()
 

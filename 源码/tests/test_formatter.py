@@ -49,16 +49,16 @@ def test_缩进层级与宽度统一():
         "函数 甲()\n"
         "  定义 乙 = 1\n"
         "    如果 乙\n"
-        "      返回 乙\n"
-        "  返回 0\n"
+        "      返 乙\n"
+        "  返 0\n"
     )
     formatted = format_source(source)
     assert formatted == (
         "函数 甲()\n"
         "    定义 乙 = 1\n"
         "        如果 乙\n"
-        "            返回 乙\n"
-        "    返回 0\n"
+        "            返 乙\n"
+        "    返 0\n"
     )
 
 
@@ -73,9 +73,9 @@ def test_缩进宽度可配置():
 
 def test_行首制表符换算为空格():
     """道语言不接受制表符缩进，格式化后行首不含制表符。"""
-    formatted = format_source("如果 真\n\t定义 甲 = 1\n\t\t返回 甲\n")
+    formatted = format_source("如果 真\n\t定义 甲 = 1\n\t\t返 甲\n")
     assert "\t" not in formatted
-    assert formatted == "如果 真\n    定义 甲 = 1\n        返回 甲\n"
+    assert formatted == "如果 真\n    定义 甲 = 1\n        返 甲\n"
 
 
 def test_行尾空白与空行折叠():
@@ -87,8 +87,8 @@ def test_行尾空白与空行折叠():
 def test_格式化幂等():
     """同一源码二次格式化的结果完全一致。"""
     samples = (
-        "定义  甲=1\n函数 加(甲,乙)\n  返回 甲+乙\n",
-        "  如果 真\n    定义 甲 = 1\n\n\n  返回 甲\n",
+        "定义  甲=1\n函数 加(甲,乙)\n  返 甲+乙\n",
+        "  如果 真\n    定义 甲 = 1\n\n\n  返 甲\n",
         '//  注释  \n定义 文本 = """a   \n  b\n"""\n',
         "",
     )
@@ -127,7 +127,7 @@ def test_关键字与赋值空格规范():
 def test_格式化不改变Token语义():
     """格式化前后的词元序列（忽略缩进宽度）完全一致。"""
     samples = (
-        "定义  甲=1   \n函数 加(甲,乙)\n  返回 甲+乙\n",
+        "定义  甲=1   \n函数 加(甲,乙)\n  返 甲+乙\n",
         "如果 真\n  定义 甲 = 1\n否则\n  定义 乙 = 2\n",
         "遍历 项 在 [1,2]\n  打印(项)\n",
     )
@@ -137,10 +137,10 @@ def test_格式化不改变Token语义():
 
 def test_CRLF换行风格保留():
     """原文件使用 CRLF 时，输出仍使用 CRLF。"""
-    source = "定义 甲=1\r\n如果 真\r\n  返回 甲\r\n"
+    source = "定义 甲=1\r\n如果 真\r\n  返 甲\r\n"
     formatted = format_source(source)
     assert "\r\n" in formatted and "\n" not in formatted.replace("\r\n", "")
-    assert formatted == "定义 甲 = 1\r\n如果 真\r\n    返回 甲\r\n"
+    assert formatted == "定义 甲 = 1\r\n如果 真\r\n    返 甲\r\n"
 
 
 # ========================
@@ -150,7 +150,7 @@ def test_CRLF换行风格保留():
 
 def _messy_file(tmp_path):
     path = tmp_path / "示例.道"
-    path.write_text("定义  甲=1   \n\n\n如果 真\n  返回 甲\n", encoding="utf-8")
+    path.write_text("定义  甲=1   \n\n\n如果 真\n  返 甲\n", encoding="utf-8")
     return path
 
 
@@ -162,7 +162,7 @@ def test_CLI_原地格式化(tmp_path):
     assert "已格式化" in result.stdout
     assert (
         path.read_text(encoding="utf-8")
-        == "定义 甲 = 1\n\n如果 真\n    返回 甲\n"
+        == "定义 甲 = 1\n\n如果 真\n    返 甲\n"
     )
     assert _cli("--check", path).returncode == 0
 
@@ -183,7 +183,7 @@ def test_CLI_stdout模式(tmp_path):
     original = path.read_text(encoding="utf-8")
     result = _cli("--stdout", path)
     assert result.returncode == 0, result.stderr
-    assert result.stdout == "定义 甲 = 1\n\n如果 真\n    返回 甲\n"
+    assert result.stdout == "定义 甲 = 1\n\n如果 真\n    返 甲\n"
     assert path.read_text(encoding="utf-8") == original
 
 

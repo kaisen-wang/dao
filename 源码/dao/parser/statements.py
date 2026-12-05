@@ -98,7 +98,7 @@ class StatementParser(
                     ),
                 ):
                     raise 语法错误(
-                        "注解只能用于声明（变量/函数/类/枚举/特征）",
+                        "注解只能用于声明（变量/函数/类/枚举/特）",
                         token.line,
                         token.column,
                         self.source,
@@ -142,23 +142,23 @@ class StatementParser(
             case TokenType.如果:
                 return self.parse_if_stmt()
             case TokenType.当:
-                # 这里需要判断上下文：如果是在选择语句中，不应该解析为 while 循环
-                # 简单的判断方法：查看前面的 token 是否是选择
-                # 这里我们可以通过一个简单的启发式方法：如果 "当" 后面紧跟的是标识符和赋值号，则可能是选择语句的条件
+                # 这里需要判断上下文：如果是在选语句中，不应该解析为 while 循环
+                # 简单的判断方法：查看前面的 token 是否是选
+                # 这里我们可以通过一个简单的启发式方法：如果 "当" 后面紧跟的是标识符和赋值号，则可能是选语句的条件
                 if (
                     self.peek().type == TokenType.标识符
                     and self.peek(2).type == TokenType.赋值
                 ):
                     # 不应该解析为 while 循环
                     raise 语法错误(
-                        "在选择语句中使用 '当' 关键字需要由选择语句解析器处理",
+                        "在选语句中使用 '当' 关键字需要由选语句解析器处理",
                         token.line,
                         token.column,
                         self.source,
                     )
                 else:
                     return self.parse_while_stmt()
-            case TokenType.遍历 | TokenType.对于:
+            case TokenType.遍历:
                 return self.parse_for_stmt()
             case TokenType.跳出:
                 return self.parse_break_stmt()
@@ -211,12 +211,12 @@ class StatementParser(
             case TokenType.并行:
                 return self.parse_parallel_stmt()
             case TokenType.发送:
-                # 只有后面不是左括号时才是发送语句
-                # 如果是左括号，说明是函数调用：发送(...)
+                # 只有后面不是左括号时才是发语句
+                # 如果是左括号，说明是函数调用：发(...)
                 if self.peek().type != TokenType.左括号:
                     return self.parse_send_stmt()
                 else:
-                    # 否则，'发送' 应该被视为函数调用的一部分
+                    # 否则，'发' 应该被视为函数调用的一部分
                     return self.parse_expression_or_assignment()
             case TokenType.选择:
                 return self.parse_select_stmt()

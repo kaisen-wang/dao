@@ -26,11 +26,17 @@ class TestInterpreterTypeAnnotation:
         assert result == 42
 
     def test_function_with_param_types(self):
-        result = run_source("函数 f(x: 数值) -> 数值\n  返回 x + 1\n\nf(5)")
+        result = run_source("""函数 f(x: 数值) -> 数值
+  返 x + 1
+
+f(5)""")
         assert result == 6
 
     def test_function_without_type_annotations(self):
-        result = run_source("函数 f(x)\n  返回 x + 1\n\nf(5)")
+        result = run_source("""函数 f(x)
+  返 x + 1
+
+f(5)""")
         assert result == 6
 
     def test_type_alias_decl(self):

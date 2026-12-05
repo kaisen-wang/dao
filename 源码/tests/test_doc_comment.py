@@ -39,7 +39,10 @@ class TestDocComment:
         assert doc_tokens[2].value == "第三行"
 
     def test_doc_comment_before_function(self):
-        tokens = tokenize("/// 计算两个数的和\n函数 加法(甲, 乙)\n    返回 甲 + 乙\n")
+        tokens = tokenize("""/// 计算两个数的和
+函数 加法(甲, 乙)
+    返 甲 + 乙
+""")
         doc_tokens = [t for t in tokens if t.type == TokenType.文档注释]
         assert len(doc_tokens) == 1
         assert doc_tokens[0].value == "计算两个数的和"

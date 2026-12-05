@@ -7,20 +7,20 @@
 新增的解析方法：
 - parse_macro_definition()：解析宏定义语句
 - parse_pattern_macro_definition()：解析模式匹配宏定义语句
-- parse_quote_block()：解析引述块
-- parse_unquote_expr()：解析注入表达式
+- parse_quote_block()：解析引块
 - parse_macro_call()：解析宏调用表达式
+- 注入使用 `$` 前缀，在 parse_primary 中直接生成 UnquoteExpr
 
 支持的语法：
-- 定义宏 名称(参数列表)
+- 宏 名称(参数列表)
       宏体
-- 定义宏 名称(参数列表) 匹配
-      模式1 => 引述体1
-      模式2 => 引述体2
-- 引述
-      引述体
-- 引述 表达式          （单行引述）
-- 注入(表达式)
+- 宏 名称(参数列表) 匹配
+      模式1 => 引体1
+      模式2 => 引体2
+- 引
+      引体
+- 引 表达式          （单行引）
+- $变量                （引块内注入）
 - !宏名(参数)
 - !宏名(参数)          （带缩进块参数）
       块体
@@ -60,9 +60,9 @@ class MacroParser:
     """宏系统解析方法集"""
 
     def parse_macro_definition(self) -> MacroDefinition:
-        """解析宏定义：定义宏 名称(参数) 换行 缩进体"""
+        """解析宏定义：宏 名称(参数) 换行 缩进体"""
         logger.debug("parse_macro_definition 内部 pos=%d", self.pos)
-        token = self.advance()  # 消费 "定义宏"
+        token = self.advance()  # 消费 "宏"
 
         # 解析宏名称
         name_token = self.expect(TokenType.标识符, "宏定义需要一个名称")
@@ -133,7 +133,7 @@ class MacroParser:
         saved_pos = self.pos
 
         try:
-            self.advance()  # 跳过 "定义宏"
+            self.advance()  # 跳过 "宏"
 
             # 跳过名称（可能是标识符或关键字）
             self.advance()
@@ -156,9 +156,9 @@ class MacroParser:
             self.pos = saved_pos
 
     def parse_pattern_macro_definition(self) -> MacroDefinition:
-        """解析模式匹配宏定义：定义宏 名称(参数) 匹配 模式分支..."""
+        """解析模式匹配宏定义：宏 名称(参数) 匹配 模式分支..."""
         logger.debug("parse_pattern_macro_definition 内部 pos=%d", self.pos)
-        token = self.advance()  # 消费 "定义宏"
+        token = self.advance()  # 消费 "宏"
 
         # 解析宏名称
         name_token = self.expect(TokenType.标识符, "宏定义需要一个名称")
@@ -208,7 +208,7 @@ class MacroParser:
         )
 
     def _parse_pattern_branch(self) -> PatternBranch:
-        """解析模式分支：模式 [当 守卫] => 引述体"""
+        """解析模式分支：模式 [当 守卫] => 引体"""
         line, col = self.current.line, self.current.column
 
         # 解析匹配模式
@@ -222,7 +222,7 @@ class MacroParser:
         # 期望 =>
         self.expect(TokenType.箭头, "模式分支需要 '=>'")
 
-        # 解析引述体
+        # 解析引体
         body = self.parse_quote_block()
 
         return PatternBranch(
@@ -321,12 +321,12 @@ class MacroParser:
         )
 
     def parse_quote_block(self) -> QuoteBlock:
-        """解析引述块：引述 换行 缩进体 或 引述 表达式（单行）"""
-        if self.current.type == TokenType.引述 or self.current.type == TokenType.引用:
-            token = self.advance()  # 消费 "引述" 或 "引用"
+        """解析引块：引 换行 缩进体 或 引 表达式（单行）"""
+        if self.current.type == TokenType.引述:
+            token = self.advance()  # 消费 "引"
         else:
             raise 语法错误(
-                "引述块需要以'引述'或'引用'关键字开头",
+                "引块需要以'引'关键字开头",
                 self.current.line,
                 self.current.column,
                 self.source,
@@ -337,11 +337,11 @@ class MacroParser:
         logger.debug("=== parse_quote_block ===")
 
         if self.current.type == TokenType.换行:
-            # 缩进块模式：引述后换行，然后缩进体
+            # 缩进块模式：引后换行，然后缩进体
             self.advance()  # 消费换行
             body = self.parse_block()
         else:
-            # 单行模式：引述后直接跟表达式
+            # 单行模式：引后直接跟表达式
             stmt = self.parse_statement()
             if stmt:
                 logger.debug("  Adding stmt: %s", type(stmt).__name__)
@@ -349,23 +349,6 @@ class MacroParser:
 
         return QuoteBlock(
             body=body,
-            line=token.line,
-            column=token.column,
-        )
-
-    def parse_unquote_expr(self) -> UnquoteExpr:
-        """解析注入表达式：注入(表达式) 或 注入 表达式"""
-        token = self.advance()  # 消费 "注入"
-
-        # 检查是否有括号
-        if self.match(TokenType.左括号):
-            expr = self.parse_expression()
-            self.expect(TokenType.右括号, "注入表达式需要右括号")
-        else:
-            expr = self.parse_expression()
-
-        return UnquoteExpr(
-            expression=expr,
             line=token.line,
             column=token.column,
         )
@@ -422,11 +405,8 @@ class MacroParser:
         ):
             return self.parse_macro_call()
 
-        if self.current.type == TokenType.引述 or self.current.type == TokenType.引用:
+        if self.current.type == TokenType.引述:
             return self.parse_quote_block()
-
-        if self.current.type == TokenType.注入:
-            return self.parse_unquote_expr()
 
         if self.current.type == TokenType.美元注入:
             token = self.advance()  # 消费 $注入 Token

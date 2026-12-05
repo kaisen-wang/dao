@@ -104,7 +104,7 @@ def test_generator_with_return():
 函数 gen_with_return(n)
     遍历 i 从 1 到 n
         产出 i
-    返回 "Done"
+    返 "Done"
 
 定义 count = 0
 遍历 x 在 gen_with_return(5)

@@ -87,6 +87,16 @@ class LogicStruct:
     def arity(self) -> int:
         return len(self.args)
 
+
+@dataclass
+class LogicNegationGoal:
+    """规则体中的否定即失败目标（``非 谓词(...)``）"""
+    goal: Any
+
+    def __repr__(self) -> str:
+        return f"非({self.goal!r})"
+
+
 class Substitution(dict):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -192,7 +202,7 @@ class KnowledgeBase:
         return result
 
 def normalize_term(term: Any) -> Any:
-    if isinstance(term, (LogicAtom, LogicVariable, LogicStruct)):
+    if isinstance(term, (LogicAtom, LogicVariable, LogicStruct, LogicNegationGoal)):
         return term
     if isinstance(term, str) and term.startswith('?'):
         return LogicVariable(term)

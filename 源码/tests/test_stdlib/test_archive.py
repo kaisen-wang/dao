@@ -60,7 +60,7 @@ class TestZIP:
 
     def test_无效归档抛异常(self, tmp_path):
         坏文件 = tmp_path / "坏.zip"
-        坏文件.write_text("不是 zip", encoding="utf-8")
+        坏文件.write_text('非 zip', encoding="utf-8")
         with pytest.raises(运行时错误):
             _stdlib_解包ZIP(str(坏文件), str(tmp_path / "解包"))
         with pytest.raises(运行时错误):
@@ -106,7 +106,7 @@ class TestTAR:
 
     def test_无效归档抛异常(self, tmp_path):
         坏文件 = tmp_path / "坏.tar"
-        坏文件.write_text("不是 tar", encoding="utf-8")
+        坏文件.write_text('非 tar', encoding="utf-8")
         with pytest.raises(运行时错误):
             _stdlib_解包TAR(str(坏文件), str(tmp_path / "解包"))
         with pytest.raises(运行时错误):

@@ -44,7 +44,9 @@ def function_keys(vm):
 class TestJitNative:
     def test_hotspot_triggers_native_codegen(self):
         source = (
-            "函数 f(x)\n    返回 x + 1\n"
+            """函数 f(x)
+    返 x + 1
+"""
             "定义 a = f(1) + f(2) + f(3) + f(4)\n"
             "a"
         )
@@ -54,7 +56,9 @@ class TestJitNative:
 
     def test_type_guard_deopts_and_preserves_result(self):
         source = (
-            "函数 恒等(x)\n    返回 x\n"
+            """函数 恒等(x)
+    返 x
+"""
             "定义 a = 恒等(1) + 恒等(2) + 恒等(3) + 恒等(4)\n"
             '定义 b = 恒等("文本")\n'
             "b"
@@ -66,7 +70,9 @@ class TestJitNative:
 
     def test_mixed_types_still_correct(self):
         source = (
-            "函数 恒等(x)\n    返回 x\n"
+            """函数 恒等(x)
+    返 x
+"""
             "定义 a = 恒等(1) + 恒等(2) + 恒等(3)\n"
             '定义 b = 恒等("甲") + 恒等("乙")\n'
             "定义 c = 恒等(4) + 恒等(5)\n"
@@ -80,8 +86,10 @@ class TestJitNative:
         source = (
             "函数 fib(n)\n"
             "    如果 n <= 1\n"
-            "        返回 n\n"
-            "    返回 fib(n - 1) + fib(n - 2)\n"
+            """        返 n
+"""
+            """    返 fib(n - 1) + fib(n - 2)
+"""
             "fib(14)"
         )
         expected, _ = run_vm(source)
@@ -118,8 +126,10 @@ class TestJitNative:
             "    定义 计数 = 0\n"
             "    函数 内层()\n"
             "        计数 = 计数 + 1\n"
-            "        返回 计数\n"
-            "    返回 内层\n"
+            """        返 计数
+"""
+            """    返 内层
+"""
             "定义 计数器 = 外层()\n"
             "定义 a = 计数器() + 计数器() + 计数器()\n"
             "a"
@@ -130,7 +140,9 @@ class TestJitNative:
 
     def test_builtin_function_call(self):
         source = (
-            "函数 求长度(x)\n    返回 长度(x)\n"
+            """函数 求长度(x)
+    返 长度(x)
+"""
             '定义 a = 求长度("abcd") + 求长度("xy") + 求长度("z") + 求长度("")\n'
             "a"
         )
@@ -140,7 +152,9 @@ class TestJitNative:
 
     def test_division_by_zero_propagates(self):
         source = (
-            "函数 危险(x)\n    返回 10 / x\n"
+            """函数 危险(x)
+    返 10 / x
+"""
             "定义 a = 危险(5) + 危险(2) + 危险(1) + 危险(5)\n"
             "危险(0)"
         )
@@ -160,7 +174,9 @@ class TestJitNative:
 
     def test_deoptimization_limit(self):
         source = (
-            "函数 恒等(x)\n    返回 x\n"
+            """函数 恒等(x)
+    返 x
+"""
             "定义 a = 恒等(1) + 恒等(2) + 恒等(3)\n"
             '定义 b = 恒等("1") + 恒等("2") + 恒等("3") + 恒等("4") + 恒等("5")\n'
             '定义 c = 恒等("6") + 恒等("7")\n'
@@ -175,9 +191,13 @@ class TestJitNative:
         # AST 语义禁止同名函数重复声明，这里改用不同名字但相同结构验证
         # JIT 以 CodeObject 身份为键，不会互相污染。
         source = (
-            "函数 f1(x)\n    返回 x + 1\n"
+            """函数 f1(x)
+    返 x + 1
+"""
             "定义 a = f1(1) + f1(2)\n"
-            "函数 f2(x)\n    返回 x * 10\n"
+            """函数 f2(x)
+    返 x * 10
+"""
             "定义 b = f2(2) + f2(3)\n"
             "a + b"
         )
@@ -190,7 +210,9 @@ class TestJitNative:
 
     def test_list_and_index_operations(self):
         source = (
-            "函数 取元素(列表, i)\n    返回 列表[i]\n"
+            """函数 取元素(列表, i)
+    返 列表[i]
+"""
             "定义 a = 取元素([10, 20], 0) + 取元素([30, 40], 1)\n"
             "定义 b = 取元素([50, 60], 1) + 取元素([70, 80], 0)\n"
             "a + b"
@@ -213,11 +235,17 @@ class TestJitNative:
     def test_nested_calls_and_conditionals(self):
         source = (
             "函数 分类(n)\n"
-            "    如果 n < 0\n        返回 -1\n"
-            "    否则如果 n == 0\n        返回 0\n"
-            "    返回 1\n"
+            """    如果 n < 0
+        返 -1
+"""
+            """    否则如果 n == 0
+        返 0
+"""
+            """    返 1
+"""
             "函数 汇总(n)\n"
-            "    返回 分类(n) + 分类(n - 1) + 分类(n + 1)\n"
+            """    返 分类(n) + 分类(n - 1) + 分类(n + 1)
+"""
             "定义 a = 汇总(0) + 汇总(1) + 汇总(2) + 汇总(-1)\n"
             "a"
         )

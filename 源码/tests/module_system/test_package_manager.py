@@ -404,7 +404,9 @@ class TestPackageManager:
             with open(os.path.join(pkg_dir, "道.配置"), "w", encoding="utf-8") as f:
                 f.write("名称 网络框架\n版本 2.1.0\n入口 主程序.道\n")
             with open(os.path.join(pkg_dir, "主程序.道"), "w", encoding="utf-8") as f:
-                f.write("导出 函数 创建服务器()\n    返回 \"服务器已创建\"\n")
+                f.write("""导出 函数 创建服务器()
+    返 "服务器已创建"
+""")
 
             mgr = PackageManager(project_dir=temp_dir)
             path = mgr.resolve_module("网络框架")
@@ -424,7 +426,9 @@ class TestPackageManager:
             with open(os.path.join(pkg_dir, "道.配置"), "w", encoding="utf-8") as f:
                 f.write("名称 网络框架\n版本 2.1.0\n")
             with open(os.path.join(pkg_dir, "路由.道"), "w", encoding="utf-8") as f:
-                f.write("导出 函数 路由()\n    返回 \"路由\"\n")
+                f.write("""导出 函数 路由()
+    返 "路由"
+""")
 
             mgr = PackageManager(project_dir=temp_dir)
             path = mgr.resolve_module("网络框架.路由")
@@ -446,7 +450,9 @@ class TestPackageManagerIntegration:
             with open(os.path.join(pkg_dir, "道.配置"), "w", encoding="utf-8") as f:
                 f.write("名称 数学工具\n版本 1.0.0\n入口 主程序.道\n")
             with open(os.path.join(pkg_dir, "主程序.道"), "w", encoding="utf-8") as f:
-                f.write("导出 函数 加(甲, 乙)\n    返回 甲 + 乙\n")
+                f.write("""导出 函数 加(甲, 乙)
+    返 甲 + 乙
+""")
 
             main_source = '从 数学工具 导入 加\n打印(加(1, 2))\n'
 

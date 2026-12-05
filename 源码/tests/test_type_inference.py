@@ -51,11 +51,15 @@ class TestTypeInference:
         assert len(reports) == 0
 
     def test_function_return_type_match(self):
-        reports = check("函数 f(x) -> 数值\n  返回 1\n")
+        reports = check("""函数 f(x) -> 数值
+  返 1
+""")
         assert len(reports) == 0
 
     def test_function_return_type_mismatch(self):
-        reports = check("函数 f(x) -> 文本\n  返回 1\n")
+        reports = check("""函数 f(x) -> 文本
+  返 1
+""")
         assert len(reports) == 1
         assert "文本" in reports[0].message
 

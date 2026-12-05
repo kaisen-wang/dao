@@ -2,7 +2,13 @@
 
 from typing import Any
 
-from .core import LogicAtom, LogicStruct, LogicVariable, Substitution
+from .core import (
+    LogicAtom,
+    LogicNegationGoal,
+    LogicStruct,
+    LogicVariable,
+    Substitution,
+)
 from .exceptions import CircularRuleError, UnificationError
 
 
@@ -33,6 +39,9 @@ def apply_substitution(term: Any, substitution: Substitution) -> Any:
         if new_args == term.args:
             return term
         return LogicStruct(term.predicate, new_args)
+
+    elif isinstance(term, LogicNegationGoal):
+        return LogicNegationGoal(apply_substitution(term.goal, substitution))
 
     elif isinstance(term, list):
         return [apply_substitution(item, substitution) for item in term]

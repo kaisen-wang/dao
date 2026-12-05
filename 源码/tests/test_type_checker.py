@@ -137,21 +137,33 @@ class TestAliasIntegration:
 class TestFunctionCallChecking:
     def test_call_argument_type_checked(self):
         reports = check_source(
-            "函数 f(x: 数值) -> 数值\n  返回 x + 1\n\n定义 y = f(\"错误\")\n"
+            """函数 f(x: 数值) -> 数值
+  返 x + 1
+
+定义 y = f("错误")
+"""
         )
         assert len(reports) == 1
         assert "第 1 个参数" in reports[0].message
 
     def test_call_argument_count_checked(self):
         reports = check_source(
-            "函数 f(x: 数值) -> 数值\n  返回 x + 1\n\n定义 y = f(1, 2)\n"
+            """函数 f(x: 数值) -> 数值
+  返 x + 1
+
+定义 y = f(1, 2)
+"""
         )
         assert len(reports) == 1
         assert "参数" in reports[0].message
 
     def test_call_with_correct_signature_has_no_report(self):
         reports = check_source(
-            "函数 f(x: 数值) -> 数值\n  返回 x + 1\n\n定义 y = f(2)\n"
+            """函数 f(x: 数值) -> 数值
+  返 x + 1
+
+定义 y = f(2)
+"""
         )
         assert reports == []
 
@@ -161,7 +173,10 @@ class TestCrossModuleChecking:
         package = tmp_path / "工具"
         package.mkdir()
         (package / "数学.道").write_text(
-            "导出 加\n函数 加(x: 数值, y: 数值) -> 数值\n  返回 x + y\n",
+            """导出 加
+函数 加(x: 数值, y: 数值) -> 数值
+  返 x + y
+""",
             encoding="utf-8",
         )
         reports = check_source(
@@ -175,7 +190,10 @@ class TestCrossModuleChecking:
         package = tmp_path / "工具"
         package.mkdir()
         (package / "数学.道").write_text(
-            "导出 加\n函数 加(x: 数值, y: 数值) -> 数值\n  返回 x + y\n",
+            """导出 加
+函数 加(x: 数值, y: 数值) -> 数值
+  返 x + y
+""",
             encoding="utf-8",
         )
         reports = check_source(
@@ -190,7 +208,10 @@ class TestCrossModuleChecking:
         package = tmp_path / "工具"
         package.mkdir()
         (package / "数学.道").write_text(
-            "导出 加\n函数 加(x: 数值, y: 数值) -> 数值\n  返回 x + y\n",
+            """导出 加
+函数 加(x: 数值, y: 数值) -> 数值
+  返 x + y
+""",
             encoding="utf-8",
         )
         reports = check_source(

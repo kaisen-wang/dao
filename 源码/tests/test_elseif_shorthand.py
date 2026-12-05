@@ -98,7 +98,9 @@ class TestElseIfShorthandExecution:
         source = (
             '定义 x = 7\n'
             '如果 x < 0\n    打印("负")\n'
-            '否则如果 (x > 5 并且 x < 10)\n    打印("区间")\n'
+            """否则如果 (x > 5 与 x < 10)
+    打印("区间")
+"""
             '否则\n    打印("其它")\n'
         )
         assert capture(source) == "区间"

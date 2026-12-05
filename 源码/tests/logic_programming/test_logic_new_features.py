@@ -72,12 +72,13 @@ class TestNegationParser:
     """测试否定关键字语法分析"""
 
     def test_parse_negation_in_query(self):
-        source = '查询(kb, 非 已封禁(?用户))\n'
+        source = """查(kb, 非 已封禁(?用户))
+"""
         ast = parse(source)
         assert len(ast.statements) == 1
 
     def test_parse_cut(self):
-        source = '剪枝\n'
+        source = "剪\n"
         ast = parse(source)
         assert len(ast.statements) == 1
 
@@ -235,11 +236,11 @@ class TestLogicBlockInterpreter:
         return interpreter, result
 
     def test_logic_block_with_facts_and_rules(self):
-        source = '''逻辑 家庭关系
+        source = """逻辑 家庭关系
     事实: 父母("张三", "小明")
     事实: 父母("李四", "小明")
-    规则: 双亲(?孩子) 如果 父母("张三", ?孩子) 并且 父母("李四", ?孩子)
-'''
+    规则: 双亲(?孩子) 如果 父母("张三", ?孩子) 与 父母("李四", ?孩子)
+"""
         interp, _ = self._run(source)
         kb = interp.global_env.get("家庭关系")
         assert isinstance(kb, KnowledgeBase)
@@ -247,13 +248,13 @@ class TestLogicBlockInterpreter:
         assert len(kb.get_rules("双亲")) == 1
 
     def test_logic_query_execution(self):
-        source = '''逻辑 测试库
+        source = """逻辑 测试库
     事实: 颜色("红")
     事实: 颜色("蓝")
 
-定义 结果 = 查询(测试库, 颜色(?c))
+定义 结果 = 查(测试库, 颜色(?c))
 打印(结果)
-'''
+"""
         interp, result = self._run(source)
         result_val = interp.global_env.get("结果")
         assert result_val is not None

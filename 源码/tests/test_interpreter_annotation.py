@@ -77,12 +77,12 @@ class TestInterpreterAnnotation:
 函数 日志(fn)
     函数 包装(x)
         事件.追加(x)
-        返回 fn(x)
-    返回 包装
+        返 fn(x)
+    返 包装
 
 @日志
 函数 加倍(x)
-    返回 x * 2
+    返 x * 2
 
 定义 r = 加倍(5)
 事件.长度 * 10 + r
@@ -91,7 +91,7 @@ class TestInterpreterAnnotation:
 
     def test_replacement_annotation_on_variable(self):
         source = """函数 替换值(v)
-    返回 v + 100
+    返 v + 100
 
 @替换值
 定义 x = 5
@@ -102,11 +102,11 @@ x
     def test_replacement_annotation_with_args_and_kwargs(self):
         # 注解参数按 fn(target, *args, **kwargs) 形式传入
         source = """函数 带参(fn, 倍数, 偏移=0)
-    返回 函数(x) => fn(x) * 倍数 + 偏移
+    返 函数(x) => fn(x) * 倍数 + 偏移
 
 @带参(3, 偏移=2)
 函数 加一(x)
-    返回 x + 1
+    返 x + 1
 
 加一(1)
 """
@@ -114,7 +114,7 @@ x
 
     def test_none_return_keeps_original(self):
         source = """函数 不改(v)
-    返回 空
+    返 空
 
 @不改
 定义 x = 5
@@ -127,10 +127,10 @@ x
         source = """定义 顺序 = []
 函数 A(fn)
     顺序.追加("A")
-    返回 fn
+    返 fn
 函数 B(fn)
     顺序.追加("B")
-    返回 fn
+    返 fn
 
 @A
 @B
@@ -141,7 +141,7 @@ x
 
     def test_class_declaration_annotation(self):
         source = """函数 替换类(c)
-    返回 "已替换"
+    返 "已替换"
 
 @替换类
 类型 用户
@@ -171,15 +171,15 @@ x
         验证了 target 已正确传入。
         """
         source = """函数 替换特征(t, 文本)
-    返回 文本
+    返 文本
 
 @替换特征("已替换特征")
-特征 可说话
+特 可说话
     函数 说()
-        返回 "嗨"
+        返 "嗨"
 
 函数 替换枚举(e, 文本)
-    返回 文本
+    返 文本
 
 @替换枚举("已替换枚举")
 枚举 颜色
@@ -198,14 +198,14 @@ a + "|" + b
 函数 日志(fn)
     函数 包装(x)
         事件.追加(x)
-        返回 fn(x)
-    返回 包装
+        返 fn(x)
+    返 包装
 
 @日志
 异步 函数 加倍(x)
-    返回 x * 2
+    返 x * 2
 
-定义 r = 等待 加倍(5)
+定义 r = 待 加倍(5)
 事件.长度 * 10 + r
 """
         assert run(source) == 20
@@ -213,7 +213,7 @@ a + "|" + b
     def test_abstract_declaration_annotation(self):
         """AbstractDecl 的注解经 ClassDecl 转换流程在 DaoClass 上生效。"""
         source = """函数 替换抽象(c, 文本)
-    返回 文本
+    返 文本
 
 @替换抽象("已替换抽象")
 抽象 类型 形状
@@ -229,13 +229,13 @@ a + "|" + b
 函数 日志(fn)
     函数 包装(x)
         事件.追加(x)
-        返回 fn(x)
-    返回 包装
+        返 fn(x)
+    返 包装
 
 类型 用户
     @日志
     函数 加倍(x)
-        返回 x * 2
+        返 x * 2
 
 定义 u = 用户()
 定义 r = u.加倍(5)
@@ -247,13 +247,13 @@ a + "|" + b
         """静态方法同样走类体注解路径，注解返回非 None 时替换方法。"""
         source = """函数 换方法(fn)
     函数 新方法()
-        返回 99
-    返回 新方法
+        返 99
+    返 新方法
 
 类型 工具
     @换方法
-    静态 函数 数值()
-        返回 1
+    静 函数 数值()
+        返 1
 
 工具.数值()
 """

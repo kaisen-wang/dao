@@ -71,8 +71,8 @@ class ControlFlowParser:
         )
 
     def parse_for_stmt(self) -> ForInStmt | ForRangeStmt:
-        """解析遍历循环（遍历...在... 或 遍历...从...到... 或 对于...）"""
-        token = self.advance()  # 消费 遍历 或 对于
+        """解析遍历循环（遍历...在... 或 遍历...从...到...）"""
+        token = self.advance()  # 消费 遍历
         var_token = self.expect_identifier_or_keyword("遍历需要一个循环变量名")
 
         if self.match(TokenType.在):

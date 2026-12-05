@@ -452,11 +452,11 @@ class TypeInferenceEngine:
                     return BasicTypeAnnotation(name="数值", line=expr.line, column=expr.column)
                 if op == "+" and left and left.name == "文本" and right and right.name == "文本":
                     return BasicTypeAnnotation(name="文本", line=expr.line, column=expr.column)
-            if op in ("并且", "或者", "==", "!=", "<", ">", "<=", ">="):
+            if op in ("与", "或", "==", "!=", "<", ">", "<=", ">="):
                 return BasicTypeAnnotation(name="布尔", line=expr.line, column=expr.column)
             return None
         if isinstance(expr, UnaryOp):
-            if expr.operator in ("不是", "!"):
+            if expr.operator in ("非", "!"):
                 return BasicTypeAnnotation(name="布尔", line=expr.line, column=expr.column)
             return self._infer_expression(expr.operand)
         if isinstance(expr, IndexAccess):

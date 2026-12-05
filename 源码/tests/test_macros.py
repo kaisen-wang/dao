@@ -15,6 +15,7 @@ from dao.errors import 返回信号, 道错误
 from dao.interpreter import Interpreter
 from dao.lexer import Lexer
 from dao.parser import Parser
+from dao.tokens import TokenType
 
 
 def run_code(source: str, filename: str = "<测试>") -> tuple[object, Interpreter]:
@@ -45,8 +46,8 @@ def run_code(source: str, filename: str = "<测试>") -> tuple[object, Interpret
 def test_macro_basic_functionality():
     """测试基本宏功能"""
     code = """
-定义宏 加一(x)
-    返回 引述 $x + 1
+宏 加一(x)
+    返 引 $x + 1
 
 结果 = !加一(5)
 """
@@ -57,8 +58,8 @@ def test_macro_basic_functionality():
 def test_macro_with_block():
     """测试带块的宏"""
     code = """
-定义宏 循环(n, 块)
-    返回 引述
+宏 循环(n, 块)
+    返 引
         i = 0
         当 i < $n
             $块
@@ -75,8 +76,8 @@ def test_macro_with_block():
 def test_quote_unquote():
     """测试引述和反引述表达式"""
     code = """
-定义宏 构建表达式(a, b)
-    返回 引述
+宏 构建表达式(a, b)
+    返 引
         $a * $b + $a
 
 结果 = !构建表达式(2, 3)
@@ -88,8 +89,8 @@ def test_quote_unquote():
 def test_hygienic_macro():
     """测试卫生宏"""
     code = """
-定义宏 卫生测试(x)
-    返回 引述
+宏 卫生测试(x)
+    返 引
         temp = $x * 2
         temp
 
@@ -104,8 +105,8 @@ temp = 10
 def test_macro_with_multiple_params():
     """测试多参数宏"""
     code = """
-定义宏 计算(a, b, c)
-    返回 引述
+宏 计算(a, b, c)
+    返 引
         ($a + $b) * $c
 
 结果 = !计算(1, 2, 3)
@@ -117,8 +118,8 @@ def test_macro_with_multiple_params():
 def test_macro_with_optional_params():
     """测试可选参数宏"""
     code = """
-定义宏 可选参数(x, y=10)
-    返回 引述
+宏 可选参数(x, y=10)
+    返 引
         $x + $y
 
 结果1 = !可选参数(5)
@@ -132,8 +133,8 @@ def test_macro_with_optional_params():
 def test_macro_recursion():
     """测试递归宏"""
     code = """
-定义宏 递归宏(n)
-    返回 引述
+宏 递归宏(n)
+    返 引
         如果 $n == 0
             0
         否则
@@ -148,10 +149,10 @@ def test_macro_recursion():
 def test_macro_injection():
     """测试宏注入"""
     code = """
-定义宏 注入宏()
+宏 注入宏()
     a = 1
     b = 2
-    返回 引述 1 + 2
+    返 引 1 + 2
 
 注入结果 = !注入宏()
 """
@@ -159,14 +160,48 @@ def test_macro_injection():
     assert interpreter.global_env.get("注入结果") == 3
 
 
+@pytest.mark.parametrize("符号", ["$", "￥", "¥"])
+def test_宏注入支持人民币符号词法(符号):
+    """$、￥（全角）、¥（半角）三种前缀都产生宏注入词元，变量名不含前缀"""
+    tokens = Lexer(f"{符号}名字").tokenize()
+    injection = [t for t in tokens if t.type == TokenType.美元注入]
+    assert len(injection) == 1
+    assert injection[0].value == "名字"
+
+
+@pytest.mark.parametrize("符号", ["￥", "¥"])
+def test_宏注入支持人民币符号端到端(符号):
+    """引述块中用 ￥/¥ 注入的宏参数与 $ 写法等价"""
+    code = f"""
+宏 加一(x)
+    返 引 {符号}x + 1
+
+结果 = !加一(5)
+"""
+    result, interpreter = run_code(code)
+    assert interpreter.global_env.get("结果") == 6
+
+
+def test_宏注入三种前缀可混用():
+    """同一宏内 $、￥、¥ 前缀可同时指向不同参数"""
+    code = """
+宏 求和(a, b, c)
+    返 引 $a + ￥b + ¥c
+
+结果 = !求和(1, 2, 3)
+"""
+    result, interpreter = run_code(code)
+    assert interpreter.global_env.get("结果") == 6
+
+
 def test_macro_with_pipe():
     """测试管道操作符与宏结合"""
     code = """
-定义宏 平方(x)
-    返回 引述 $x * $x
+宏 平方(x)
+    返 引 $x * $x
 
-定义宏 加五(x)
-    返回 引述 $x + 5
+宏 加五(x)
+    返 引 $x + 5
 
 结果 = 3 |> 平方 |> 加五
 """
@@ -190,11 +225,11 @@ def test_macro_undefined_error():
 def test_macro_redefinition_error():
     """测试同一作用域内重复定义同名宏报错"""
     code = """
-定义宏 测试(x)
-    返回 引述 $x + 1
+宏 测试(x)
+    返 引 $x + 1
 
-定义宏 测试(y)
-    返回 引述 $y + 2
+宏 测试(y)
+    返 引 $y + 2
 """
     from dao.errors import 宏展开错误
     with pytest.raises(宏展开错误, match="已在当前作用域中定义"):
@@ -220,8 +255,8 @@ def test_macro_scope_management():
 def test_macro_hygiene_no_capture():
     """测试卫生宏不捕获外部变量"""
     code = """
-定义宏 交换(a, b)
-    返回 引述
+宏 交换(a, b)
+    返 引
         _temp = $a
         $a
 
@@ -235,8 +270,8 @@ _temp = 100
 def test_macro_multiple_calls():
     """测试同一宏多次调用"""
     code = """
-定义宏 双倍(x)
-    返回 引述 $x * 2
+宏 双倍(x)
+    返 引 $x * 2
 
 结果1 = !双倍(3)
 结果2 = !双倍(7)
@@ -251,8 +286,8 @@ def test_macro_multiple_calls():
 def test_macro_nested_arithmetic():
     """测试宏展开结果参与复杂运算"""
     code = """
-定义宏 平方(x)
-    返回 引述 $x * $x
+宏 平方(x)
+    返 引 $x * $x
 
 a = !平方(3)
 b = !平方(4)
@@ -265,8 +300,8 @@ b = !平方(4)
 def test_macro_string_argument():
     """测试宏接受字符串参数"""
     code = """
-定义宏 问候(名字)
-    返回 引述 $名字
+宏 问候(名字)
+    返 引 $名字
 
 结果 = !问候("世界")
 """
@@ -277,8 +312,8 @@ def test_macro_string_argument():
 def test_macro_boolean_argument():
     """测试宏接受布尔参数"""
     code = """
-定义宏 取反(条件)
-    返回 引述 不是 $条件
+宏 取反(条件)
+    返 引 非 $条件
 
 结果 = !取反(真)
 """
@@ -373,8 +408,8 @@ def test_builtin_macro_registration():
 def test_builtin_macro_user_override():
     """测试用户定义的宏可以覆盖内置宏"""
     code = """
-定义宏 除非(条件, 代码块)
-    返回 引述
+宏 除非(条件, 代码块)
+    返 引
         如果 $条件
             $代码块
 
@@ -1187,8 +1222,8 @@ def test_expander_pattern_macro_expansion():
 def test_macro_block_list_injection():
     """宏块参数是列表时应整体注入，不能只取最后一个元素"""
     code = """
-定义宏 取值(块)
-    返回 引述
+宏 取值(块)
+    返 引
         定义 x = $块
         x
 定义 r = !取值()
@@ -1201,8 +1236,8 @@ def test_macro_block_list_injection():
 def test_macro_block_nested_list_injection():
     """嵌套列表同样应整体注入"""
     code = """
-定义宏 取值(块)
-    返回 引述
+宏 取值(块)
+    返 引
         定义 x = $块
         x
 定义 r = !取值()
@@ -1215,8 +1250,8 @@ def test_macro_block_nested_list_injection():
 def test_macro_block_scalar_and_expression_injection():
     """标量与单个表达式注入不受影响"""
     code = """
-定义宏 取值(块)
-    返回 引述
+宏 取值(块)
+    返 引
         定义 x = $块
         x
 定义 a = !取值()
@@ -1232,8 +1267,8 @@ def test_macro_block_scalar_and_expression_injection():
 def test_macro_block_dict_injection():
     """字典注入不受影响，且其中的列表保持完整"""
     code = """
-定义宏 取值(块)
-    返回 引述
+宏 取值(块)
+    返 引
         定义 x = $块
         x
 定义 r = !取值()
@@ -1246,8 +1281,8 @@ def test_macro_block_dict_injection():
 def test_macro_block_result_assignment():
     """真实场景：宏块内 定义 __结果 = $代码块 产出列表"""
     code = """
-定义宏 包裹(代码块)
-    返回 引述
+宏 包裹(代码块)
+    返 引
         定义 __结果 = $代码块
         __结果
 定义 r = !包裹()

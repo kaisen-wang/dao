@@ -15,7 +15,7 @@ from dao.lexer import Lexer
 from dao.parser import Parser
 from dao.interpreter import Interpreter
 from dao.concurrency import Channel, BufferedChannel, Mutex, AtomicInt, AtomicBool
-from dao.errors import 运行时错误
+from dao.errors import 运行时错误, 语法错误
 
 
 def parse(source: str):
@@ -196,7 +196,9 @@ class TestConcurrencyParser:
     """并发语法解析测试"""
 
     def test_parse_async_function(self):
-        source = '异步 函数 获取数据()\n    返回 42\n'
+        source = """异步 函数 获取数据()
+    返 42
+"""
         ast = parse(source)
         assert len(ast.statements) == 1
         stmt = ast.statements[0]
@@ -204,7 +206,7 @@ class TestConcurrencyParser:
         assert stmt.name == '获取数据'
 
     def test_parse_async_function_with_params(self):
-        source = '异步 函数 请求(网址, 超时)\n    返回 网址\n'
+        source = "异步 函数 请求(网址, 超时)\n    返 网址\n"
         ast = parse(source)
         stmt = ast.statements[0]
         assert stmt.name == '请求'
@@ -236,8 +238,9 @@ class TestConcurrencyParser:
     def test_parse_select_stmt_with_case(self):
         source = (
             '定义 ch = 通道()\n'
-            '选择\n'
-            '    情况 接收 ch 作为 数据:\n'
+            "选\n"
+            """    情况 收 ch 作为 数据:
+"""
             '        打印(数据)\n'
         )
         ast = parse(source)
@@ -288,8 +291,8 @@ class TestConcurrencyInterpreter:
         # 无缓冲通道为 rendezvous 语义，顺序收发需并发配对；这里用容量 1 通道
         source = (
             '定义 ch = 通道(1)\n'
-            'ch.发送(42)\n'
-            '定义 值 = ch.接收()\n'
+            "ch.发送(42)\n"
+            "定义 值 = ch.接收()\n"
             '打印(值)\n'
         )
         output = capture_output(source)
@@ -298,12 +301,12 @@ class TestConcurrencyInterpreter:
     def test_buffered_channel(self):
         source = (
             '定义 ch = 通道(3)\n'
-            'ch.发送(1)\n'
-            'ch.发送(2)\n'
-            'ch.发送(3)\n'
-            '打印(ch.接收())\n'
-            '打印(ch.接收())\n'
-            '打印(ch.接收())\n'
+            "ch.发送(1)\n"
+            "ch.发送(2)\n"
+            "ch.发送(3)\n"
+            "打印(ch.接收())\n"
+            "打印(ch.接收())\n"
+            "打印(ch.接收())\n"
         )
         output = capture_output(source)
         lines = output.strip().split('\n')
@@ -312,7 +315,7 @@ class TestConcurrencyInterpreter:
     def test_channel_close(self):
         source = (
             '定义 ch = 通道(1)\n'
-            'ch.发送(99)\n'
+            "ch.发送(99)\n"
             'ch.关闭()\n'
             '打印(ch.已关闭)\n'
         )
@@ -346,12 +349,12 @@ class TestConcurrencyInterpreter:
         source = (
             '定义 ch = 通道(5)\n'
             '并行\n'
-            '    ch.发送(1)\n'
-            '    ch.发送(2)\n'
-            '    ch.发送(3)\n'
-            '定义 a = ch.接收()\n'
-            '定义 b = ch.接收()\n'
-            '定义 c = ch.接收()\n'
+            "    ch.发送(1)\n"
+            "    ch.发送(2)\n"
+            "    ch.发送(3)\n"
+            "定义 a = ch.接收()\n"
+            "定义 b = ch.接收()\n"
+            "定义 c = ch.接收()\n"
             '打印(a + b + c)\n'
         )
         output = capture_output(source)
@@ -398,94 +401,127 @@ class TestConcurrencyParserBranches:
         return None
 
     def test_async_function_modifiers(self):
-        ast = parse('异步 静态 私有 函数 取数()\n    返回 1\n')
+        ast = parse("""异步 静 私有 函数 取数()
+    返 1
+""")
         stmt = ast.statements[0]
         assert stmt.__class__.__name__ == 'AsyncFunctionDecl'
         assert stmt.is_static is True
         assert stmt.is_private is True
 
     def test_async_function_skips_blank_lines(self):
-        ast = parse('异步 函数 取数()\n\n\n    返回 1\n')
+        ast = parse("""异步 函数 取数()
+
+
+    返 1
+""")
         assert ast.statements[0].__class__.__name__ == 'AsyncFunctionDecl'
 
     def test_await_expr(self):
         from dao.ast_nodes import AwaitExpr
-        ast = parse('定义 结果 = 等待 取值()\n')
+        ast = parse("""定义 结果 = 待 取值()
+""")
         assert self._find(ast, AwaitExpr) is not None
 
     def test_await_all_expr(self):
         from dao.ast_nodes import AwaitAllExpr
-        ast = parse('定义 结果 = 全部(取值(), 另一个())\n')
+        ast = parse("""定义 结果 = 全(取值(), 另一个())
+""")
         node = self._find(ast, AwaitAllExpr)
         assert node is not None
         assert len(node.expressions) == 2
 
     def test_await_race_expr(self):
         from dao.ast_nodes import AwaitRaceExpr
-        ast = parse('定义 结果 = 竞速(取值(), 另一个(), 第三个())\n')
+        ast = parse("""定义 结果 = 竞(取值(), 另一个(), 第三个())
+""")
         node = self._find(ast, AwaitRaceExpr)
         assert node is not None
         assert len(node.expressions) == 3
 
     def test_send_stmt_with_comma(self):
-        ast = parse('发送 ch, 42\n')
+        ast = parse("发 ch, 42\n")
         assert ast.statements[0].__class__.__name__ == 'SendStmt'
 
     def test_receive_expr(self):
         from dao.ast_nodes import ReceiveExpr
-        ast = parse('定义 值 = 接收 ch\n')
+        ast = parse("""定义 值 = 收 ch
+""")
         assert self._find(ast, ReceiveExpr) is not None
 
     def test_select_dang_condition_case(self):
-        ast = parse('选择\n    当 真\n        打印("ok")\n')
+        ast = parse("""选
+    当 真
+        打印("ok")
+""")
         stmt = ast.statements[0]
         assert stmt.cases[0].type == 'condition'
         assert getattr(stmt.cases[0], 'condition', None) is not None
 
     def test_select_dang_receive_case(self):
-        ast = parse('选择\n    当 值 = 接收 ch\n        打印(值)\n')
+        ast = parse("""选
+    当 值 = 收 ch
+        打印(值)
+""")
         case = ast.statements[0].cases[0]
         assert case.type == 'receive'
         assert case.variable == '值'
 
     def test_select_dang_timeout_case(self):
-        ast = parse('选择\n    当 超时(0.1)\n        打印("超时")\n')
+        ast = parse("""选
+    当 超(0.1)
+        打印("超时")
+""")
         case = ast.statements[0].cases[0]
         assert case.type == 'timeout'
         assert case.timeout_value is not None
 
-    def test_select_default_case(self):
-        ast = parse('选择\n    默认\n        打印("默认")\n')
-        case = ast.statements[0].cases[0]
-        assert case.type == 'timeout'
-        assert case.timeout_value is None
+    def test_select_default_keyword_removed(self):
+        with pytest.raises(语法错误, match="'情况' 或 '当'"):
+            parse("""选
+    默认
+        打印("默认")
+""")
 
     def test_select_braces_syntax(self):
-        ast = parse('选择 {\n    情况 接收 ch 作为 值:\n        打印(值)\n}\n')
+        ast = parse("""选 {
+    情况 收 ch 作为 值:
+        打印(值)
+}
+""")
         case = ast.statements[0].cases[0]
         assert case.type == 'receive'
         assert case.variable == '值'
 
     def test_select_case_timeout(self):
-        ast = parse('选择\n    情况 超时(0.1):\n        打印("超时")\n')
+        ast = parse("""选
+    情况 超(0.1):
+        打印("超时")
+""")
         case = ast.statements[0].cases[0]
         assert case.type == 'timeout'
         assert len(case.body) >= 1
 
     def test_select_case_single_statement_body(self):
-        ast = parse('选择\n    情况 接收 ch 作为 值: 打印(值)\n')
+        ast = parse("""选
+    情况 收 ch 作为 值: 打印(值)
+""")
         case = ast.statements[0].cases[0]
         assert len(case.body) == 1
 
     def test_select_invalid_branch_raises(self):
         from dao.errors import 语法错误
         with pytest.raises(语法错误):
-            parse('选择\n    打印("x")\n')
+            parse("""选
+    打印("x")
+""")
 
     def test_select_invalid_case_type_raises(self):
         from dao.errors import 语法错误
         with pytest.raises(语法错误):
-            parse('选择\n    情况 真: 打印(1)\n')
+            parse("""选
+    情况 真: 打印(1)
+""")
 
     def test_parse_param_list_directly(self):
         from dao.ast_nodes import NumberLiteral

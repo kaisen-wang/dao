@@ -55,7 +55,8 @@ class TestLogicOperators:
         assert env.get("r") == True
 
     def test_chinese_keywords_still_work(self):
-        env = eval_env("定义 r = 真 并且 假\n")
+        env = eval_env("""定义 r = 真 与 假
+""")
         assert env.get("r") == False
 
     def test_mixed_operators(self):

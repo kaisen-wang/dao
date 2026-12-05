@@ -118,7 +118,12 @@ def test_wildcard_dotted_module_path(tmp_path, monkeypatch):
 
 def test_wildcard_import_respects_function_scope():
     """函数内的通配符导入只绑定到当前作用域，不泄漏到全局。"""
-    source = '函数 试试()\n    从 密码 导入 *\n    返回 SHA256("abc")\n\n打印(试试())\n'
+    source = """函数 试试()
+    从 密码 导入 *
+    返 SHA256("abc")
+
+打印(试试())
+"""
     assert hashlib.sha256(b"abc").hexdigest() in run(source)
     with pytest.raises(名称错误):
         run('打印(SHA256("abc"))')

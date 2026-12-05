@@ -172,7 +172,9 @@ def test_completion_resolve_声明与回填():
 
 def test_悬停用户函数签名():
     """悬停用户函数显示签名（含默认参数），关键字仍优先于用户符号。"""
-    source = "函数 问候(名字, 次数=1)\n  返回 名字\n"
+    source = """函数 问候(名字, 次数=1)
+  返 名字
+"""
     hover = features.hover_info(source, 0, 4)
     assert hover is not None
     text = hover["contents"]["value"]
@@ -180,7 +182,9 @@ def test_悬停用户函数签名():
     assert "问候(名字, 次数=...)" in text
 
     # 同名用户函数不覆盖关键字说明。
-    keyword = features.hover_info("函数 甲()\n  返回 1\n", 0, 0)
+    keyword = features.hover_info("""函数 甲()
+  返 1
+""", 0, 0)
     assert keyword is not None and "关键字" in keyword["contents"]["value"]
 
 
@@ -190,7 +194,8 @@ def test_悬停用户类与方法():
         "类型 人\n"
         '  定义 名字 = "张三"\n'
         "  函数 打招呼(其他)\n"
-        "    返回 其他\n"
+        """    返 其他
+"""
     )
     cls = features.hover_info(source, 0, 3)
     assert cls is not None
@@ -286,7 +291,9 @@ def test_增强特性错误源码不崩溃():
 def test_增强特性经stdio帧流():
     """用内存帧流驱动 serve()，验证新增请求可正确编解码并分派。"""
     uri = "file:///e.道"
-    source = "函数 问候(名字)\n  返回 名字\n"
+    source = """函数 问候(名字)
+  返 名字
+"""
     incoming = [
         _request("initialize", {}, 1),
         _notify("textDocument/didOpen", {"textDocument": {"uri": uri, "text": source}}),
@@ -424,7 +431,10 @@ def test_跨文件定义与引用(tmp_path):
     root.mkdir()
     tool = root / "工具.道"
     main = root / "main.道"
-    tool.write_text("导出 辅助\n函数 辅助(值)\n  返回 值\n", encoding="utf-8")
+    tool.write_text("""导出 辅助
+函数 辅助(值)
+  返 值
+""", encoding="utf-8")
     main_source = "从 工具 导入 辅助\n定义 结果 = 辅助(1)\n辅助(2)\n"
     main.write_text(main_source, encoding="utf-8")
 
@@ -511,7 +521,9 @@ def test_初始化_workspaceFolders优先于rootUri(tmp_path):
 def test_工作区索引失效后重建(tmp_path):
     """显式失效清空缓存，下次构建反映磁盘上的新源码。"""
     target = tmp_path / "模块.道"
-    target.write_text("函数 辅助()\n  返回 1\n", encoding="utf-8")
+    target.write_text("""函数 辅助()
+  返 1
+""", encoding="utf-8")
     first = features.build_workspace_index([str(tmp_path)])
     assert features._WORKSPACE_INDEX is first
     assert any(
@@ -519,7 +531,9 @@ def test_工作区索引失效后重建(tmp_path):
         for symbol in first["symbols"][str(target)]
     )
 
-    target.write_text("函数 助手()\n  返回 1\n", encoding="utf-8")
+    target.write_text("""函数 助手()
+  返 1
+""", encoding="utf-8")
     features.invalidate_workspace_index()
     assert features._WORKSPACE_INDEX is None
     second = features.build_workspace_index([str(tmp_path)])
@@ -541,7 +555,10 @@ def test_补全上下文过滤_触发字符与作用域():
     caps = _result(server.handle_message(_request("initialize", {}, 1)), 1)["capabilities"]
     assert set(caps["completionProvider"]["triggerCharacters"]) >= {".", "("}
 
-    source = "函数 辅助(参数甲)\n  定义 局部 = 参数甲\n  返回 辅助(局部)\n"
+    source = """函数 辅助(参数甲)
+  定义 局部 = 参数甲
+  返 辅助(局部)
+"""
     # 特性层：作用域相关候选排在静态关键字之前，且同名项已去重。
     items = features.completion_list(
         source, context={"triggerKind": 2, "triggerCharacter": "("}
@@ -561,7 +578,7 @@ def test_补全上下文过滤_触发字符与作用域():
             "textDocument/completion",
             {
                 "textDocument": {"uri": uri},
-                "position": {"line": 2, "character": 7},
+                "position": {"line": 2, "character": 6},
                 "context": {"triggerKind": 2, "triggerCharacter": "("},
             },
             60,

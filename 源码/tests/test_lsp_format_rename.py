@@ -91,7 +91,7 @@ def test_能力声明包含格式化与重命名():
 def test_formatting_返回整篇TextEdit():
     server = _server()
     uri = "file:///fmt.道"
-    source = "定义  甲=1   \n如果 真\n  返回 甲\n"
+    source = "定义  甲=1   \n如果 真\n  返 甲\n"
     _did_open(server, uri, source)
     out = server.handle_message(
         _request(
@@ -106,7 +106,10 @@ def test_formatting_返回整篇TextEdit():
         "start": {"line": 0, "character": 0},
         "end": {"line": 3, "character": 0},
     }
-    assert edits[0]["newText"] == "定义 甲 = 1\n如果 真\n    返回 甲\n"
+    assert edits[0]["newText"] == """定义 甲 = 1
+如果 真
+    返 甲
+"""
 
 
 def test_formatting_已规范源码不返回编辑():
@@ -286,7 +289,10 @@ def test_rename_跨文件工作区(tmp_path):
     root.mkdir()
     tool = root / "工具.道"
     main = root / "main.道"
-    tool.write_text("导出 辅助\n函数 辅助(值)\n  返回 值\n", encoding="utf-8")
+    tool.write_text("""导出 辅助
+函数 辅助(值)
+  返 值
+""", encoding="utf-8")
     main_source = "从 工具 导入 辅助\n定义 结果 = 辅助(1)\n辅助(2)\n"
     main.write_text(main_source, encoding="utf-8")
 

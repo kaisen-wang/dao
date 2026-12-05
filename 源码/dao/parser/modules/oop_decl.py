@@ -20,11 +20,11 @@ class OOPDeclParser:
     """面向对象声明解析方法集"""
 
     def parse_enum_decl(self) -> EnumDecl:
-        """解析枚举声明：枚举 名字 [实现 特征1, 特征2] ...
+        """解析枚举声明：枚举 名字 [实 特1, 特2] ...
 
         支持两种写法：
-        1. ``枚举 颜色 实现 可序列化``（实现子句与声明同行）
-        2. 缩进块首行 ``实现 可序列化``（与类型声明一致）
+        1. ``枚举 颜色 实 可序列化``（实子句与声明同行）
+        2. 缩进块首行 ``实 可序列化``（与类型声明一致）
         枚举体内还可以定义 ``函数 方法()``。
         """
 
@@ -32,10 +32,10 @@ class OOPDeclParser:
         name_token = self.expect(TokenType.标识符, "枚举声明需要一个枚举名")
 
         implemented_traits = []
-        # 同行写法：枚举 颜色 实现 可序列化
+        # 同行写法：枚举 颜色 实 可序列化
         if self.match(TokenType.实现):
             while True:
-                trait_token = self.expect(TokenType.标识符, "'实现' 后需要特征名")
+                trait_token = self.expect(TokenType.标识符, "'实' 后需要特名")
                 implemented_traits.append(trait_token.value)
                 if not self.match(TokenType.逗号):
                     break
@@ -63,10 +63,10 @@ class OOPDeclParser:
             if self.current.type in (TokenType.回退, TokenType.文件结束):
                 break
 
-            # 缩进块内的实现子句（与类型声明的写法一致）
+            # 缩进块内的实子句（与类型声明的写法一致）
             if self.match(TokenType.实现):
                 while True:
-                    trait_token = self.expect(TokenType.标识符, "'实现' 后需要特征名")
+                    trait_token = self.expect(TokenType.标识符, "'实' 后需要特名")
                     implemented_traits.append(trait_token.value)
                     if not self.match(TokenType.逗号):
                         break
@@ -157,7 +157,7 @@ class OOPDeclParser:
         )
 
     def parse_class_decl(self) -> ClassDecl:
-        """解析类型声明：类型 名字 [继承自 父类] [实现 特征1, 特征2] ..."""
+        """解析类型声明：类型 名字 [继承自 父类] [实 特1, 特2] ..."""
         token = self.advance()  # 消费 类型
         name_token = self.expect(TokenType.标识符, "类型声明需要一个类名")
 
@@ -177,14 +177,14 @@ class OOPDeclParser:
         if parent_name == "错误":
             is_error_class = True
 
-        # Skip INDENT if present and check for '实现'
+        # Skip INDENT if present and check for '实'
         has_indent = self.match(TokenType.缩进)
         if has_indent:
-            # Check if the first token in class body is '实现'
+            # Check if the first token in class body is '实'
             if self.match(TokenType.实现):
-                # 解析特征列表
+                # 解析特列表
                 while True:
-                    trait_token = self.expect(TokenType.标识符, "'实现' 后需要特征名")
+                    trait_token = self.expect(TokenType.标识符, "'实' 后需要特名")
                     implemented_traits.append(trait_token.value)
                     if not self.match(TokenType.逗号):
                         break
@@ -216,12 +216,12 @@ class OOPDeclParser:
         )
 
     def parse_trait_decl(self) -> TraitDecl:
-        """解析特征声明：特征 名字 ..."""
-        token = self.advance()  # 消费 特征
-        name_token = self.expect(TokenType.标识符, "特征声明需要一个特征名")
+        """解析特声明：特 名字 ..."""
+        token = self.advance()  # 消费 特
+        name_token = self.expect(TokenType.标识符, "特声明需要一个特名")
 
-        self.expect(TokenType.换行, "特征声明后需要换行")
-        body = self.parse_class_body()  # 特征体和类体结构相同
+        self.expect(TokenType.换行, "特声明后需要换行")
+        body = self.parse_class_body()  # 特体和类体结构相同
 
         return TraitDecl(
             name=name_token.value,
@@ -247,7 +247,7 @@ class OOPDeclParser:
             ),
         ):
             raise 语法错误(
-                "注解只能用于声明（变量/函数/类/枚举/特征）",
+                "注解只能用于声明（变量/函数/类/枚举/特）",
                 token.line,
                 token.column,
                 self.source,
@@ -292,10 +292,10 @@ class OOPDeclParser:
                 is_static = True
                 self.advance()
 
-            # '实现' 子句已在 parse_class_decl 中处理，这里不再需要
+            # '实' 子句已在 parse_class_decl 中处理，这里不再需要
             if self.current.type == TokenType.实现:
                 raise 语法错误(
-                    "'实现' 子句必须在类型声明的开始处",
+                    "'实' 子句必须在类型声明的开始处",
                     self.current.line,
                     self.current.column,
                     self.source,

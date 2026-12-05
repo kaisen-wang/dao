@@ -83,9 +83,9 @@ class TestVMClassDeclBasics:
         src = """
 类型 圆形
   初始化(半径)
-    本对象.半径 = 半径
+    本.半径 = 半径
   函数 面积()
-    返回 3 * 本对象.半径 * 本对象.半径
+    返 3 * 本.半径 * 本.半径
 定义 c = 圆形(2)
 c.面积()
 """
@@ -96,8 +96,8 @@ c.面积()
         src = """
 类型 点
   初始化(x, y)
-    本对象.x = x
-    本对象.y = y
+    本.x = x
+    本.y = y
 定义 p = 点(3, 4)
 p.x + p.y
 """
@@ -108,7 +108,7 @@ p.x + p.y
         src = """
 类型 标记
   函数 名称()
-    返回 "标记"
+    返 "标记"
 定义 m = 标记()
 m.名称()
 """
@@ -123,10 +123,10 @@ class TestVMClassDeclInheritance:
         src = """
 类型 动物
   函数 说话()
-    返回 "汪"
+    返 "汪"
 类型 狗 继承自 动物
   函数 跑()
-    返回 "跑"
+    返 "跑"
 定义 d = 狗()
 d.说话()
 """
@@ -137,10 +137,10 @@ d.说话()
         src = """
 类型 图形
   函数 名称()
-    返回 "图形"
+    返 "图形"
 类型 圆形 继承自 图形
   函数 名称()
-    返回 "圆形"
+    返 "圆形"
 定义 c = 圆形()
 c.名称()
 """
@@ -153,11 +153,11 @@ class TestVMClassDeclTraits:
 
     def test_trait_default_method_available_to_class(self):
         src = """
-特征 可序列化
+特 可序列化
   函数 序列化()
-    返回 "json"
+    返 "json"
 类型 数据
-  实现 可序列化
+  实 可序列化
 定义 d = 数据()
 d.序列化()
 """
@@ -166,13 +166,13 @@ d.序列化()
 
     def test_class_method_overrides_trait_default(self):
         src = """
-特征 可序列化
+特 可序列化
   函数 序列化()
-    返回 "trait-default"
+    返 "trait-default"
 类型 数据
-  实现 可序列化
+  实 可序列化
   函数 序列化()
-    返回 "class-json"
+    返 "class-json"
 定义 d = 数据()
 d.序列化()
 """
@@ -180,12 +180,7 @@ d.序列化()
         assert_dual_equal(src)
 
     def test_trait_abstract_method_must_be_implemented(self):
-        src = """
-特征 可绘制
-  抽象 draw()
-类型 圆形
-  实现 可绘制
-"""
+        src = "\n特 可绘制\n  抽象 draw()\n类型 圆形\n  实 可绘制\n"
         assert_dual_both_error(src, "必须实现")
 
 
@@ -193,13 +188,7 @@ class TestVMClassDeclAbstract:
     """抽象类型与抽象方法检查。"""
 
     def test_concrete_class_must_implement_abstract_methods(self):
-        src = """
-抽象 类型 形状
-  抽象 获取面积()
-类型 圆形 继承自 形状
-  初始化(半径)
-    本对象.半径 = 半径
-"""
+        src = "\n抽象 类型 形状\n  抽象 获取面积()\n类型 圆形 继承自 形状\n  初始化(半径)\n    本.半径 = 半径\n"
         assert_dual_both_error(src, "必须实现")
 
     def test_abstract_class_cannot_be_instantiated(self):
@@ -216,9 +205,9 @@ class TestVMClassDeclAbstract:
   抽象 获取面积()
 类型 圆形 继承自 形状
   初始化(半径)
-    本对象.半径 = 半径
+    本.半径 = 半径
   函数 获取面积()
-    返回 3 * 本对象.半径 * 本对象.半径
+    返 3 * 本.半径 * 本.半径
 定义 c = 圆形(2)
 c.获取面积()
 """
@@ -234,7 +223,7 @@ class TestVMClassDeclClosure:
 定义 倍数 = 3
 类型 计算器
   函数 乘(x)
-    返回 x * 倍数
+    返 x * 倍数
 定义 c = 计算器()
 c.乘(4)
 """
@@ -246,7 +235,7 @@ c.乘(4)
 定义 倍数 = 3
 类型 计算器
   函数 乘(x)
-    返回 x * 倍数
+    返 x * 倍数
 定义 c = 计算器()
 倍数 = 5
 c.乘(4)
@@ -261,9 +250,9 @@ class TestVMClassDeclErrorClass:
     def test_custom_error_class_is_catchable(self):
         src = """
 类型 业务错误 继承自 错误
-尝试
-  抛出 业务错误("出错啦")
-捕获 err
+试
+  抛 业务错误("出错啦")
+捕 err
   打印(err.信息)
 """
         ast_result, ast_out = assert_dual_output_equal(src)
@@ -273,11 +262,11 @@ class TestVMClassDeclErrorClass:
     def test_typed_catch_on_custom_error_class(self):
         src = """
 类型 业务错误 继承自 错误
-尝试
-  抛出 业务错误("出错啦")
-捕获 业务错误: err
+试
+  抛 业务错误("出错啦")
+捕 业务错误: err
   打印("匹配业务错误")
-捕获 异常: err
+捕 异常: err
   打印("兜底")
 """
         ast_result, ast_out = assert_dual_output_equal(src)
@@ -307,7 +296,7 @@ class TestVMClassDeclCompatibility:
         src = """
 类型 圆形
   初始化(半径)
-    本对象.半径 = 半径
+    本.半径 = 半径
 定义 c = 圆形(2)
 取类型(c)
 """
@@ -318,7 +307,7 @@ class TestVMClassDeclCompatibility:
         src = """
 类型 圆形
   函数 面积()
-    返回 12
+    返 12
 定义 c = 圆形()
 打印(c.面积())
 """

@@ -7,7 +7,9 @@ from ...ast_nodes import (
     Identifier,
     ListLiteral,
     LogicBlock,
+    LogicCut,
     LogicFact,
+    LogicNegation,
     NumberLiteral,
     StringLiteral,
 )
@@ -41,7 +43,12 @@ class LogicExecutor:
 
     def exec_logic_block(self, stmt: LogicBlock, env: Environment) -> None:
         """执行逻辑块：创建知识库并添加事实和规则"""
-        from ...logic.core import KnowledgeBase, LogicStruct, normalize_term
+        from ...logic.core import (
+            KnowledgeBase,
+            LogicNegationGoal,
+            LogicStruct,
+            normalize_term,
+        )
         from ...logic.solver import Solver
 
         kb = KnowledgeBase(stmt.name)
@@ -66,6 +73,23 @@ class LogicExecutor:
                 elif isinstance(body_expr, LogicFact):
                     body_args = self._parse_logic_args(body_expr.arguments, env)
                     rule_body.append(LogicStruct(body_expr.predicate, body_args))
+                elif isinstance(body_expr, LogicNegation):
+                    inner = body_expr.expression
+                    if isinstance(inner, FunctionCall):
+                        inner_struct = LogicStruct(
+                            inner.callee.name,
+                            tuple(self._parse_logic_args(inner.arguments, env)),
+                        )
+                    elif isinstance(inner, LogicFact):
+                        inner_struct = LogicStruct(
+                            inner.predicate,
+                            tuple(self._parse_logic_args(inner.arguments, env)),
+                        )
+                    else:
+                        continue
+                    rule_body.append(LogicNegationGoal(inner_struct))
+                elif isinstance(body_expr, LogicCut):
+                    rule_body.append("剪枝")
 
             kb.add_rule(rule_head, rule_body)
 

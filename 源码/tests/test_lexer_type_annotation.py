@@ -18,7 +18,9 @@ class TestLexerTypeAnnotation:
         assert tokens[0].value == "->"
 
     def test_return_arrow_in_function(self):
-        tokens = tokenize("函数 f() -> 数值\n  返回 1\n")
+        tokens = tokenize("""函数 f() -> 数值
+  返 1
+""")
         arrow_found = any(t.type == TokenType.返回箭头 for t in tokens)
         assert arrow_found
 
@@ -62,7 +64,9 @@ class TestLexerTypeAnnotation:
         assert tokens[2].value == "数值"
 
     def test_return_arrow_with_spaces(self):
-        tokens = tokenize("函数 f(x: 数值) -> 文本\n  返回 \"hi\"\n")
+        tokens = tokenize("""函数 f(x: 数值) -> 文本
+  返 "hi"
+""")
         types = [t.type for t in tokens]
         assert TokenType.返回箭头 in types
         assert TokenType.冒号 in types

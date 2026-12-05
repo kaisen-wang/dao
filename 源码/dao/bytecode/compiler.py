@@ -693,7 +693,7 @@ class BytecodeCompiler:
                 "%": OpCode.BINARY_MOD, "**": OpCode.BINARY_POW,
                 "//": OpCode.BINARY_FLOOR_DIV,
             }
-            if expr.operator == "并且":
+            if expr.operator == "与":
                 # 短路求值：左值为假时直接返回左值，不求值右侧
                 self._compile_expression(expr.left, code)
                 code.emit(OpCode.DUP_TOP, line=expr.line)
@@ -701,7 +701,7 @@ class BytecodeCompiler:
                 code.emit(OpCode.POP_TOP, line=expr.line)
                 self._compile_expression(expr.right, code)
                 self._patch_jump(short_jump, code)
-            elif expr.operator == "或者":
+            elif expr.operator == "或":
                 # 短路求值：左值为真时直接返回左值，不求值右侧
                 self._compile_expression(expr.left, code)
                 code.emit(OpCode.DUP_TOP, line=expr.line)
@@ -731,7 +731,7 @@ class BytecodeCompiler:
             self._compile_expression(expr.operand, code)
             if expr.operator == "-":
                 code.emit(OpCode.UNARY_NEGATIVE, line=expr.line)
-            elif expr.operator in ("不是", "!"):
+            elif expr.operator in ("非", "!"):
                 code.emit(OpCode.UNARY_NOT, line=expr.line)
         elif isinstance(expr, ConditionalExpr):
             # 条件表达式：先求值条件，再选择真/假分支

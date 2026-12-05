@@ -154,7 +154,9 @@ class TestTrailingLineComment:
 
     def test_variable_over_variable_still_floor_div(self):
         """变量 // 变量（其后仍接表达式）保持整除语义，不被误判为注释"""
-        source = "函数 f(甲, 乙)\n    返回 甲 // 乙, 甲 % 乙\n"
+        source = """函数 f(甲, 乙)
+    返 甲 // 乙, 甲 % 乙
+"""
         assert TokenType.整除 in self._types(source)
         env = eval_env(source + "定义 (商, 余) = f(17, 5)\n")
         assert env.get("商") == 3

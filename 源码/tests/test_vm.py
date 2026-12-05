@@ -44,7 +44,10 @@ class TestVirtualMachine:
         assert result == 3
 
     def test_function_call(self):
-        result = run_vm("函数 f(x)\n  返回 x + 1\n\nf(5)")
+        result = run_vm("""函数 f(x)
+  返 x + 1
+
+f(5)""")
         assert result == 6
 
     def test_list_literal(self):

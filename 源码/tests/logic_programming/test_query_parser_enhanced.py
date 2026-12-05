@@ -79,7 +79,7 @@ class TestCompoundQuery:
     """复合查询：合取与析取"""
 
     def test_合取_并且(self):
-        results = query(build_kb(), "父母('张三', ?x) 并且 所在地(?x, '北京')")
+        results = query(build_kb(), "父母('张三', ?x) 与 所在地(?x, '北京')")
         assert results == [{"?x": "小明"}]
 
     def test_合取_顶层逗号(self):
@@ -92,19 +92,19 @@ class TestCompoundQuery:
     def test_析取_中文与符号写法(self):
         kb = build_kb()
         期望 = [{"?y": "中国"}, {"?y": "日本"}]
-        assert query(kb, "城市('北京', ?y) 或者 城市('东京', ?y)") == 期望
+        assert query(kb, "城市('北京', ?y) 或 城市('东京', ?y)") == 期望
         assert query(kb, "城市('北京', ?y) || 城市('东京', ?y)") == 期望
         assert query(kb, "城市('北京', ?y); 城市('东京', ?y)") == 期望
 
     def test_析取子句内合取(self):
         results = query(
             build_kb(),
-            "父母('张三', ?x) 并且 所在地(?x, '北京') 或者 父母('李四', ?x)",
+            "父母('张三', ?x) 与 所在地(?x, '北京') 或 父母('李四', ?x)",
         )
         assert results == [{"?x": "小明"}, {"?x": "小强"}]
 
     def test_否定目标(self):
-        results = query(build_kb(), "父母('张三', ?x) 并且 非 所在地(?x, '上海')")
+        results = query(build_kb(), "父母('张三', ?x) 与 非 所在地(?x, '上海')")
         assert results == [{"?x": "小明"}]
 
 

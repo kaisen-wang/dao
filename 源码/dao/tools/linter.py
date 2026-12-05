@@ -80,8 +80,8 @@ DEFAULT_MAGIC_ALLOWLIST: frozenset = frozenset({0, 1})
 DEFAULT_MAX_STATEMENTS = 50
 
 _终止语句名称: dict[type, str] = {
-    ReturnStmt: "返回",
-    ThrowStmt: "抛出",
+    ReturnStmt: "返",
+    ThrowStmt: "抛",
     BreakStmt: "跳出",
     ContinueStmt: "继续",
 }
@@ -390,7 +390,7 @@ class Linter:
                     issues.append(
                         self._issue(
                             "D006",
-                            "捕获 未指定异常类型（裸捕获），建议写成“捕获 错误类型: 变量”",
+                            "捕 未指定异常类型（裸捕获），建议写成“捕 错误类型: 变量”",
                             node,
                             filename,
                         )

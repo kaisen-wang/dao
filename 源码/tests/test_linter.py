@@ -77,11 +77,13 @@ def test_d002_same_name_in_different_scopes_no_false_positive():
     source = (
         "函数 甲()\n"
         "    定义 值 = 1\n"
-        "    返回 值\n"
+        """    返 值
+"""
         "\n"
         "函数 乙()\n"
         "    定义 值 = 2\n"
-        "    返回 值\n"
+        """    返 值
+"""
     )
     assert Linter(select={"D002"}).check(source) == []
 
@@ -93,14 +95,15 @@ def test_d003_unreachable_after_return_hit():
     """D003：返回语句之后的语句应告警。"""
     source = (
         "函数 甲()\n"
-        "    返回 1\n"
+        """    返 1
+"""
         "    打印(\"不可达\")\n"
     )
     issues = Linter(select={"D003"}).check(source)
     assert len(issues) == 1
     assert issues[0].rule == "D003"
     assert issues[0].line == 3
-    assert "返回" in issues[0].message
+    assert '返' in issues[0].message
 
 
 def test_d003_reachable_code_no_false_positive():
@@ -108,10 +111,12 @@ def test_d003_reachable_code_no_false_positive():
     source = (
         "函数 甲()\n"
         "    如果 真\n"
-        "        返回 1\n"
+        """        返 1
+"""
         "    打印(\"可达\")\n"
         "函数 乙()\n"
-        "    返回 2\n"
+        """    返 2
+"""
     )
     assert Linter(select={"D003"}).check(source) == []
 
@@ -139,7 +144,8 @@ def test_d004_short_function_no_false_positive():
     source = (
         "函数 简短()\n"
         "    定义 甲 = 1\n"
-        "    返回 甲\n"
+        """    返 甲
+"""
     )
     assert Linter(select={"D004"}, max_statements=3).check(source) == []
 
@@ -170,9 +176,10 @@ def test_d005_allowed_numbers_no_false_positive():
 def test_d006_bare_catch_hit():
     """D006：未指定异常类型的捕获应告警。"""
     source = (
-        "尝试\n"
-        "    抛出 错误(\"失败\")\n"
-        "捕获 错误对象\n"
+        """试
+"""
+        "    抛 错误(\"失败\")\n"
+        "捕 错误对象\n"
         "    打印(错误对象)\n"
     )
     issues = Linter(select={"D006"}).check(source)
@@ -184,9 +191,10 @@ def test_d006_bare_catch_hit():
 def test_d006_typed_catch_no_false_positive():
     """D006：明确指定异常类型的捕获不应误报。"""
     source = (
-        "尝试\n"
-        "    抛出 错误(\"失败\")\n"
-        "捕获 错误: 错误对象\n"
+        """试
+"""
+        "    抛 错误(\"失败\")\n"
+        "捕 错误: 错误对象\n"
         "    打印(错误对象)\n"
     )
     assert Linter(select={"D006"}).check(source) == []
@@ -197,7 +205,9 @@ def test_d006_typed_catch_no_false_positive():
 
 def test_d007_missing_doc_comment_hit():
     """D007：开启可选规则后，无 /// 文档注释的函数应告警。"""
-    source = "函数 甲()\n    返回 1\n"
+    source = """函数 甲()
+    返 1
+"""
     issues = Linter(select={"D007"}, check_doc_comments=True).check(source)
     assert len(issues) == 1
     assert issues[0].rule == "D007"
@@ -206,9 +216,14 @@ def test_d007_missing_doc_comment_hit():
 
 def test_d007_doc_comment_present_no_false_positive():
     """D007：紧邻函数声明的 /// 文档注释应抑制告警；默认关闭也不告警。"""
-    source = "/// 返回一\n函数 甲()\n    返回 1\n"
+    source = """/// 返回一
+函数 甲()
+    返 1
+"""
     assert Linter(select={"D007"}, check_doc_comments=True).check(source) == []
-    assert Linter().check("函数 甲()\n    返回 1\n") == []
+    assert Linter().check("""函数 甲()
+    返 1
+""") == []
 
 
 # -------------------- 过滤、数据结构与 CLI --------------------

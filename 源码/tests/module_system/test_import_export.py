@@ -155,10 +155,10 @@ class TestSelectiveImport:
     def test_from_import_with_functions(self):
         """测试选择性导入函数"""
         module_code = """函数 加法(甲, 乙)
-    返回 甲 + 乙
+    返 甲 + 乙
 
 函数 乘法(甲, 乙)
-    返回 甲 * 乙
+    返 甲 * 乙
 
 导出 加法, 乘法
 """
@@ -179,7 +179,7 @@ class TestModuleWithExport:
         module_code = """定义 PI = 3.14159
 
 函数 圆面积(半径)
-    返回 PI * 半径 * 半径
+    返 PI * 半径 * 半径
 
 导出 PI, 圆面积
 """
@@ -196,10 +196,10 @@ class TestModuleWithExport:
         """测试嵌套模块导入"""
         modules = {
             "工具.数学": """导出 函数 加(甲, 乙)
-    返回 甲 + 乙
+    返 甲 + 乙
 """,
             "工具.文本": """导出 函数 问候(名字)
-    返回 "你好, " + 名字
+    返 "你好, " + 名字
 """,
         }
         source = """从 工具.数学 导入 加
@@ -218,7 +218,7 @@ class TestExportDefinition:
     def test_export_function(self):
         """测试导出函数定义"""
         module_code = """导出 函数 加(甲, 乙)
-    返回 甲 + 乙
+    返 甲 + 乙
 """
         source = """从 my_module 导入 加
 打印(加(1, 2))
@@ -248,11 +248,7 @@ class TestExportDefinition:
 
     def test_export_class(self):
         """测试导出类型定义"""
-        module_code = """导出 类型 向量
-    初始化(x, y)
-        本对象.x = x
-        本对象.y = y
-"""
+        module_code = "导出 类型 向量\n    初始化(x, y)\n        本.x = x\n        本.y = y\n"
         source = """从 my_module 导入 向量
 定义 v = 向量(1, 2)
 打印(v.x)
@@ -265,7 +261,7 @@ class TestExportDefinition:
     def test_export_mixed_with_concentrated(self):
         """测试逐项导出与集中导出混合使用"""
         module_code = """导出 函数 加(甲, 乙)
-    返回 甲 + 乙
+    返 甲 + 乙
 
 定义 私有值 = 100
 定义 公开值 = 200
@@ -287,7 +283,7 @@ class TestRenamedImport:
     def test_single_renamed_import(self):
         """测试单个重命名导入"""
         module_code = """导出 函数 加(甲, 乙)
-    返回 甲 + 乙
+    返 甲 + 乙
 """
         source = """从 my_module 导入 加 作为 数学加法
 打印(数学加法(1, 2))
@@ -312,7 +308,7 @@ class TestRenamedImport:
     def test_renamed_import_avoids_conflict(self):
         """测试重命名导入避免命名冲突"""
         module_code = """导出 函数 处理(数据)
-    返回 数据 + 1
+    返 数据 + 1
 """
         source = """定义 处理 = "原始值"
 从 my_module 导入 处理 作为 模块处理
@@ -344,7 +340,7 @@ class TestModuleCache:
     def test_module_import_twice_same_result(self):
         """测试多次导入返回相同结果"""
         module_code = """导出 函数 获取值()
-    返回 42
+    返 42
 """
         source = """导入 my_module
 从 my_module 导入 获取值
@@ -363,11 +359,11 @@ class TestCircularDependency:
         modules = {
             "模块甲": """导入 模块乙
 导出 函数 甲函数()
-    返回 1
+    返 1
 """,
             "模块乙": """导入 模块甲
 导出 函数 乙函数()
-    返回 2
+    返 2
 """,
         }
         source = """导入 模块甲

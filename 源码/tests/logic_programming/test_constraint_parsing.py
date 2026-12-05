@@ -92,7 +92,8 @@ class TestConstraintParsing:
         program = parse(
             "逻辑 测试\n"
             "    规则: 检查(?x, ?y) 如果\n"
-            "        ?x 在范围 1..10 并且\n"
+            """        ?x 在范围 1..10 与
+"""
             "        ?y 在范围 20..30\n"
         )
         body = program.statements[0].rules[0].body

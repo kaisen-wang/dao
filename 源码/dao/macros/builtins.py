@@ -5,7 +5,7 @@
 提供道语言的内置宏，这些宏在宏展开器初始化时自动注册。
 
 内置宏列表：
-- @除非：条件取反宏（除非 条件 → 如果 不是 条件）
+- @除非：条件取反宏（除非 条件 → 如果 非 条件）
 - @计时：执行计时宏（自动包裹计时逻辑）
 - @重试：重试宏（失败时自动重试指定次数）
 - @日志：日志宏（自动添加函数进入/退出日志）
@@ -87,19 +87,19 @@ def _register_除非(registry: MacroRegistry):
     注册 @除非 内置宏
 
     用法：!除非(条件) 代码块
-    展开：如果 不是 条件 代码块
+    展开：如果 非 条件 代码块
 
     示例：
         !除非(温度 > 20)
             打印("天气冷")
         →
-        如果 不是 (温度 > 20)
+        如果 非 (温度 > 20)
             打印("天气冷")
     """
     body = QuoteBlock(body=[
         IfStmt(
             condition=UnaryOp(
-                operator="不是",
+                operator="非",
                 operand=Identifier(name="条件"),
             ),
             body=[ExpressionStmt(expression=Identifier(name="代码块"))],
@@ -182,7 +182,7 @@ def _register_重试(registry: MacroRegistry):
     注册 @重试 内置宏
 
     用法：!重试(次数, 代码块) 或 !重试(次数, 间隔, 代码块)
-    展开：尝试执行代码块，失败时重试指定次数
+    展开：试执行代码块，失败时重试指定次数
 
     示例：
         !重试(3)
@@ -191,13 +191,13 @@ def _register_重试(registry: MacroRegistry):
         _重试次数 = 0
         _重试结果 = 空
         当 _重试次数 < 3
-            尝试
+            试
                 _重试结果 = 连接服务器()
                 跳出
-            捕获 _重试错误
+            捕 _重试错误
                 _重试次数 = _重试次数 + 1
                 如果 _重试次数 >= 3
-                    抛出 _重试错误
+                    抛 _重试错误
         _重试结果
     """
     body = QuoteBlock(body=[
@@ -408,7 +408,7 @@ def _register_延迟(registry: MacroRegistry):
         →
         _延迟已计算 = 假
         _延迟值 = 空
-        如果 不是 _延迟已计算
+        如果 非 _延迟已计算
             _延迟值 = 昂贵计算()
             _延迟已计算 = 真
         _延迟值
@@ -424,10 +424,10 @@ def _register_延迟(registry: MacroRegistry):
             name="_延迟值",
             value=NullLiteral(),
         ),
-        # 如果 不是 _延迟已计算
+        # 如果 非 _延迟已计算
         IfStmt(
             condition=UnaryOp(
-                operator="不是",
+                operator="非",
                 operand=Identifier(name="_延迟已计算"),
             ),
             body=[

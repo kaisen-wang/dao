@@ -181,8 +181,10 @@ class TestCheckProgramExhaustiveness:
         program = _parse(
             "函数 f(x)\n"
             "  匹配 x\n"
-            "    情况 1: 返回 10\n"
-            "    情况 1: 返回 20\n"
+            """    情况 1: 返 10
+"""
+            """    情况 1: 返 20
+"""
         )
         results = 检查程序穷尽性(program)
         assert len(results) == 1

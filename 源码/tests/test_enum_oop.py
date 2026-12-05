@@ -42,12 +42,12 @@ class TestEnumImplementsTrait:
     """枚举实现特征"""
 
     def test_inline_implements_trait_default_method(self):
-        """同行写法：枚举 颜色 实现 可序列化，特征方法作为默认实现"""
-        source = """特征 可序列化
+        "同行写法：枚举 颜色 实 可序列化，特征方法作为默认实现"
+        source = """特 可序列化
     函数 序列化()
-        返回 "trait-default"
+        返 "trait-default"
 
-枚举 颜色 实现 可序列化
+枚举 颜色 实 可序列化
     红
     绿
 
@@ -57,15 +57,15 @@ class TestEnumImplementsTrait:
 
     def test_body_implements_multiple_traits(self):
         """缩进块写法：枚举体内首行实现多个特征"""
-        source = """特征 可序列化
+        source = """特 可序列化
     函数 序列化()
-        返回 "json"
-特征 可比较
+        返 "json"
+特 可比较
     函数 说明()
-        返回 "可比较"
+        返 "可比较"
 
 枚举 方向
-    实现 可序列化, 可比较
+    实 可序列化, 可比较
     东
     西
 
@@ -78,14 +78,14 @@ class TestEnumImplementsTrait:
 
     def test_enum_method_overrides_trait_default(self):
         """枚举自定义方法覆盖特征默认方法"""
-        source = """特征 可序列化
+        source = """特 可序列化
     函数 序列化()
-        返回 "trait-default"
+        返 "trait-default"
 
-枚举 形状 实现 可序列化
+枚举 形状 实 可序列化
     圆形
     函数 序列化()
-        返回 "enum-json"
+        返 "enum-json"
 
 打印(形状.圆形.序列化())
 """
@@ -95,11 +95,11 @@ class TestEnumImplementsTrait:
 
     def test_trait_static_method_on_enum_type(self):
         """特征静态方法可通过枚举类型访问"""
-        source = """特征 工具
-    静态 函数 创建()
-        返回 "static-ok"
+        source = """特 工具
+    静 函数 创建()
+        返 "static-ok"
 
-枚举 颜色 实现 工具
+枚举 颜色 实 工具
     红
 
 打印(颜色.创建())
@@ -108,7 +108,7 @@ class TestEnumImplementsTrait:
 
     def test_unknown_trait_error_is_chinese(self):
         """实现不存在的特征时抛出中文错误"""
-        source = """枚举 颜色 实现 不存在
+        source = """枚举 颜色 实 不存在
     红
 打印(颜色.红)
 """
@@ -126,7 +126,7 @@ class TestEnumMethods:
     红
     绿
     函数 描述()
-        返回 "颜色-" + 本对象.变体名
+        返 "颜色-" + 本.变体名
 
 打印(颜色.红.描述())
 """
@@ -138,9 +138,9 @@ class TestEnumMethods:
     圆形(半径)
     矩形(宽, 高)
     函数 面积()
-        如果 本对象.变体名 == "圆形"
-            返回 3 * 本对象.半径 * 本对象.半径
-        返回 本对象.宽 * 本对象.高
+        如果 本.变体名 == "圆形"
+            返 3 * 本.半径 * 本.半径
+        返 本.宽 * 本.高
 
 定义 c = 形状.圆形(2)
 定义 r = 形状.矩形(3, 5)
@@ -157,7 +157,7 @@ class TestEnumMethods:
     红
     绿
     函数 拼接(后缀)
-        返回 本对象.变体名 + 后缀
+        返 本.变体名 + 后缀
 
 打印(颜色.绿.拼接("色"))
 """
@@ -168,8 +168,8 @@ class TestEnumMethods:
         source = """枚举 颜色
     红
     绿
-    静态 函数 数量()
-        返回 2
+    静 函数 数量()
+        返 2
 
 打印(颜色.数量())
 """

@@ -85,8 +85,8 @@ _DECL_KINDS = {
 KEYWORD_DOCS: dict[str, str] = {
     "定义": "声明一个变量，例如：定义 甲 = 1",
     "常量": "声明一个不可重新赋值的常量",
-    "函数": "声明一个函数，例如：函数 加(甲, 乙) ... 返回 甲 + 乙",
-    "返回": "从函数中返回一个值",
+    "函数": "声明一个函数，例如：函数 加(甲, 乙) ... 返 甲 + 乙",
+    "返": "从函数中返回一个值",
     "如果": "条件分支：如果 条件 ... 否则 ...",
     "否则": "条件分支的「否则」分支",
     "否则如果": "多分支条件判断",
@@ -101,29 +101,39 @@ KEYWORD_DOCS: dict[str, str] = {
     "匹配": "模式匹配语句",
     "情况": "模式匹配的一个分支",
     "产出": "从生成器产出一个值（yield）",
-    "尝试": "异常处理：尝试 ... 捕获 ... 最终 ...",
-    "捕获": "捕获异常的分支",
+    "试": "异常处理：试 ... 捕 ... 最终 ...",
+    "捕": "捕获异常的分支",
     "最终": "无论是否发生异常都会执行的收尾块",
-    "抛出": "抛出一个异常",
+    "抛": "抛出一个异常",
     "断言": "断言条件成立，否则报错",
-    "并且": "逻辑与（and）",
-    "或者": "逻辑或（or）",
-    "不是": "逻辑非（not）",
+    "与": "逻辑与（and）",
+    "或": "逻辑或（or）",
+    "非": "逻辑非（not），逻辑规则中也表示否定即失败",
+    "查": "执行逻辑查询，例如：查(知识库, 目标)",
+    "剪": "阻止回溯（cut）",
     "类型": "声明一个类（class）",
     "继承自": "声明类继承的父类",
-    "实现": "声明类实现的特征",
-    "特征": "声明一个特征（trait / interface）",
+    "实": "声明类实现的特征",
+    "特": "声明一个特征（trait / interface）",
     "枚举": "声明一个枚举",
     "初始化": "类的构造函数",
-    "本对象": "当前对象引用（this / self）",
-    "父对象": "父类引用（super）",
+    "本": "当前对象引用（this / self）",
+    "父": "父类引用（super）",
+    "静": "静态方法或属性（static）",
     "导入": "导入模块",
     "导出": "导出名称供其它模块使用",
     "作为": "为导入项起别名",
     "异步": "声明异步函数",
-    "等待": "等待异步结果（await）",
+    "待": "等待异步结果（await）",
+    "全": "并发等待所有任务完成",
+    "竞": "竞速等待多个任务，返回最先完成的结果",
+    "发": "发送数据到通道",
+    "收": "从通道接收数据",
+    "选": "多通道选择（select）",
+    "超": "超时控制，例如：超 1000",
     "类型别名": "声明一个类型别名",
-    "定义宏": "定义一个宏",
+    "宏": "定义一个宏",
+    "引": "把代码转成 AST（quote），块内代码作为数据保留",
     "真": "布尔真值",
     "假": "布尔假值",
     "空": "空值（null）",
@@ -263,7 +273,7 @@ def _iter_child_statements(node):
     """产出节点内可能包含的所有子语句列表。
 
     覆盖函数 / 类的 ``body``、类 ``methods``、``如果`` / ``当`` / ``遍历`` 的
-    分支体、``尝试`` 的捕获与收尾块，以及 ``匹配`` / ``选择`` 的 case 体。
+    分支体、``试`` 的捕与收尾块，以及 ``匹配`` / ``选`` 的 case 体。
     符号收集统一复用本函数，避免控制流内的声明从大纲中遗漏。
     """
     for attr in ("body", "methods", "else_body", "try_body", "finally_body"):
@@ -567,7 +577,7 @@ _USER_KIND_LABELS = {
     AsyncFunctionDecl: "异步函数",
     ClassDecl: "类型",
     AbstractDecl: "抽象类型",
-    TraitDecl: "特征",
+    TraitDecl: "特",
     EnumDecl: "枚举",
     MacroDefinition: "宏",
     TypeAliasDecl: "类型别名",
@@ -619,10 +629,10 @@ def _signature_for(node) -> str:
             text += f"，继承自 {parent}"
         traits = getattr(node, "implemented_traits", None) or []
         if traits:
-            text += f"，实现 {', '.join(str(t) for t in traits)}"
+            text += f"，实 {', '.join(str(t) for t in traits)}"
         return text
     if isinstance(node, TraitDecl):
-        return f"特征 {getattr(node, 'name', '')}"
+        return f"特 {getattr(node, 'name', '')}"
     if isinstance(node, EnumDecl):
         values = getattr(node, "values", None) or []
         variants = getattr(node, "variants", None) or []
@@ -719,7 +729,7 @@ def _range_for(node, source: str, name: str) -> tuple[dict, dict]:
 def _collect_definitions(statements, source: str, out: list[dict]) -> None:
     """递归收集声明节点，生成层次化的 DocumentSymbol 列表。
 
-    控制流语句（``如果`` / ``当`` / ``遍历`` / ``尝试`` / ``匹配`` 等）本身
+    控制流语句（``如果`` / ``当`` / ``遍历`` / ``试`` / ``匹配`` 等）本身
     不是声明节点，但其分支体内的声明会被提升到当前层级，从而出现在大纲中。
     """
     for node in statements:

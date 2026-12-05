@@ -34,7 +34,7 @@ def test_throw_custom_error():
     source = """类型 MyError 继承自 错误
 
 函数 test()
-    抛出 MyError("test message")
+    抛 MyError("test message")
 """
     try:
         run(source)
@@ -49,11 +49,11 @@ def test_catch_custom_error():
     source = """类型 MyError 继承自 错误
 
 函数 可能出错()
-    抛出 MyError("发生错误")
+    抛 MyError("发生错误")
 
-尝试
+试
     可能出错()
-捕获 异常: err
+捕 异常: err
     打印(err.信息)
 """
     result = run(source)
@@ -65,11 +65,11 @@ def test_error_with_message():
     source = """类型 MyError 继承自 错误
 
 函数 测试函数()
-    抛出 MyError("这是一个错误")
+    抛 MyError("这是一个错误")
 
-尝试
+试
     测试函数()
-捕获 异常: err
+捕 异常: err
     打印(err.信息)
 """
     result = run(source)

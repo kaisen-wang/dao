@@ -27,7 +27,9 @@ def make_package(root: Path, name: str, version: str, deps: list[str] | None = N
         lines.append("依赖")
         lines.extend(f"    {dep}" for dep in deps)
     (directory / "道.配置").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    (directory / "主程序.道").write_text("导出 函数 测试()\n    返回 1\n", encoding="utf-8")
+    (directory / "主程序.道").write_text("""导出 函数 测试()
+    返 1
+""", encoding="utf-8")
     return directory
 
 
@@ -35,7 +37,9 @@ def make_archive(root: Path, name: str, version: str) -> str:
     project = root / f"源码-{name}-{version}"
     project.mkdir(parents=True, exist_ok=True)
     (project / "道.配置").write_text(f"名称 {name}\n版本 {version}\n入口 主程序\n", encoding="utf-8")
-    (project / "主程序.道").write_text("导出 函数 测试()\n    返回 1\n", encoding="utf-8")
+    (project / "主程序.道").write_text("""导出 函数 测试()
+    返 1
+""", encoding="utf-8")
     return pack_project(str(project))
 
 

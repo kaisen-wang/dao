@@ -46,13 +46,11 @@ class TokenType(Enum):
     否则 = auto()
     当 = auto()  # while
     遍历 = auto()  # for
-    对于 = auto()  # for (alias)
     在 = auto()  # in
     从 = auto()  # from (range)
     到 = auto()  # to (range)
     步长 = auto()  # step
     跳出 = auto()  # break
-    默认 = auto()  # default
     继续 = auto()  # continue
     匹配 = auto()  # match
     情况 = auto()  # case
@@ -70,9 +68,8 @@ class TokenType(Enum):
     # ========================
     # 逻辑运算关键字
     # ========================
-    并且 = auto()  # and
-    或者 = auto()  # or
-    不是 = auto()  # not
+    并且 = auto()  # 与 / and
+    或者 = auto()  # 或 / or
     不在 = auto()  # not in
 
     # ========================
@@ -173,9 +170,6 @@ class TokenType(Enum):
     接收 = auto()  # receive - 接收数据
     选择 = auto()  # select - 选择器
     超时 = auto()  # timeout - 超时
-    互斥锁 = auto()  # mutex - 互斥锁
-    原子整数 = auto()  # atomic_int - 原子整数
-    原子布尔 = auto()  # atomic_bool - 原子布尔
     同步 = auto()  # sync - 同步块
 
     # ========================
@@ -224,35 +218,31 @@ class Token:
 KEYWORDS: dict[str, TokenType] = {
     # 按照长度降序排列，确保最长的关键字最先匹配
     "否则如果": TokenType.否则如果,
-    "原子整数": TokenType.原子整数,
-    "原子布尔": TokenType.原子布尔,
     # OOP
     "运算符": TokenType.运算符,
     "继承自": TokenType.继承自,
     "初始化": TokenType.初始化,
-    "本对象": TokenType.本对象,
-    "父对象": TokenType.父对象,
+    "本": TokenType.本对象,
+    "父": TokenType.父对象,
     "私有": TokenType.私有,
     "受保护": TokenType.受保护,
-    "静态": TokenType.静态,
-    "特征": TokenType.特征,
-    "实现": TokenType.实现,
+    "静": TokenType.静态,
+    "特": TokenType.特征,
+    "实": TokenType.实现,
     "获取": TokenType.获取,
     "设置": TokenType.设置,
     # 并发编程
     "异步": TokenType.异步,
-    "等待": TokenType.等待,
-    "全部": TokenType.全部,
-    "竞速": TokenType.竞速,
+    "待": TokenType.等待,
+    "全": TokenType.全部,
+    "竞": TokenType.竞速,
     "并行": TokenType.并行,
     "通道": TokenType.通道,
-    "发送": TokenType.发送,
-    "接收": TokenType.接收,
-    "选择": TokenType.选择,
-    "超时": TokenType.超时,
-    "互斥锁": TokenType.互斥锁,
+    "发": TokenType.发送,
+    "收": TokenType.接收,
+    "选": TokenType.选择,
+    "超": TokenType.超时,
     "同步": TokenType.同步,
-    "运行异步": TokenType.标识符,  # 运行异步是函数名而非关键字
     # OOP
     "类型": TokenType.类型,
     "抽象": TokenType.抽象,
@@ -261,46 +251,40 @@ KEYWORDS: dict[str, TokenType] = {
     "逻辑": TokenType.逻辑,
     "事实": TokenType.事实,
     "规则": TokenType.规则,
-    "查询": TokenType.查询,
-    "剪枝": TokenType.剪枝,
-    "非": TokenType.非,
+    "查": TokenType.查询,
+    "剪": TokenType.剪枝,
     "在范围": TokenType.在范围,
     # 宏系统
-    "定义宏": TokenType.定义宏,
-    "引述": TokenType.引述,
-    "引用": TokenType.引用,
-    "注入": TokenType.注入,
+    "宏": TokenType.定义宏,
+    "引": TokenType.引述,
     # 控制流
     "定义": TokenType.定义,
     "常量": TokenType.常量,
     "函数": TokenType.函数,
-    "返回": TokenType.返回,
+    "返": TokenType.返回,
     "如果": TokenType.如果,
     "否则": TokenType.否则,
     "当": TokenType.当,
     "遍历": TokenType.遍历,
-    "对于": TokenType.对于,
     "在": TokenType.在,
     "从": TokenType.从,
     "到": TokenType.到,
     "步长": TokenType.步长,
     "跳出": TokenType.跳出,
-    "默认": TokenType.默认,
     "继续": TokenType.继续,
     "匹配": TokenType.匹配,
     "情况": TokenType.情况,
     "产出": TokenType.产出,
     # 错误处理
-    "尝试": TokenType.尝试,
-    "捕获": TokenType.捕获,
+    "试": TokenType.尝试,
+    "捕": TokenType.捕获,
     "最终": TokenType.最终,
-    "抛出": TokenType.抛出,
+    "抛": TokenType.抛出,
     "断言": TokenType.断言,
     # 逻辑运算
-    "并且": TokenType.并且,
-    "且": TokenType.并且,
-    "或者": TokenType.或者,
-    "不是": TokenType.不是,
+    "与": TokenType.并且,
+    "或": TokenType.或者,
+    "非": TokenType.非,
     "不在": TokenType.不在,
     # 基础类型
     "真": TokenType.真,

@@ -21,7 +21,9 @@ def make_project(root: Path, name: str, version: str, dao_version: str = "") -> 
     (project / CONFIG_FILENAME).write_text(
         f"名称 {name}\n版本 {version}\n{dao_line}入口 主程序\n", encoding="utf-8"
     )
-    (project / "主程序.道").write_text("导出 函数 测试()\n    返回 1\n", encoding="utf-8")
+    (project / "主程序.道").write_text("""导出 函数 测试()
+    返 1
+""", encoding="utf-8")
     return project
 
 

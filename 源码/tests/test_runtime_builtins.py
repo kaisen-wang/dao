@@ -25,7 +25,10 @@ class Test动态模块加载:
     def test_载入模块返回导出字典(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
         (tmp_path / "插件.道").write_text(
-            "导出 函数 注册(容器)\n    容器[\"已加载\"] = 真\n    返回 容器\n",
+            """导出 函数 注册(容器)
+    容器["已加载"] = 真
+    返 容器
+""",
             encoding="utf-8",
         )
         结果, _ = run('''
@@ -39,10 +42,14 @@ class Test动态模块加载:
     def test_重载模块忽略缓存(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
         路径 = tmp_path / "配置.道"
-        路径.write_text('导出 函数 版本()\n    返回 1\n', encoding="utf-8")
+        路径.write_text("""导出 函数 版本()
+    返 1
+""", encoding="utf-8")
         itp = Interpreter()
         run('载入模块("配置")["版本"]()', itp)
-        路径.write_text('导出 函数 版本()\n    返回 2\n', encoding="utf-8")
+        路径.write_text("""导出 函数 版本()
+    返 2
+""", encoding="utf-8")
         结果, _ = run('重载模块("配置")["版本"]()', itp)
         assert 结果 == 2
 
@@ -104,17 +111,17 @@ class Test退出回调:
         assert 结果 == ["乙", "甲"]
 
     def test_回调异常不中断后续(self):
-        结果, _ = run('''
+        结果, _ = run("""
 定义 记录 = []
 函数 出错()
-    抛出 运行时错误("模拟失败")
+    抛 运行时错误("模拟失败")
 函数 正常()
     追加(记录, "正常")
 注册退出回调(出错)
 注册退出回调(正常)
 触发退出回调()
 记录
-''')
+""")
         assert 结果 == ["正常"]
 
 

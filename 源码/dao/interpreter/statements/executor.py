@@ -419,7 +419,7 @@ class StatementExecutor(LogicExecutor):
         env.define(stmt.name, func)
 
     def exec_return(self, stmt: ReturnStmt, env: Environment) -> None:
-        """执行返回语句"""
+        """执行返语句"""
         value = None
         if stmt.value is not None:
             value = self.eval_expression(stmt.value, env)
@@ -516,7 +516,7 @@ class StatementExecutor(LogicExecutor):
     # ========================
 
     def exec_try(self, stmt: TryStmt, env: Environment) -> object:
-        """执行尝试-捕获-最终"""
+        """执行试-捕-最终"""
         try:
             return self._exec_block(stmt.try_body, env)
         except (返回信号, 跳出信号, 继续信号, 产出信号):
@@ -591,7 +591,7 @@ class StatementExecutor(LogicExecutor):
                 self._exec_block(stmt.finally_body, env)
 
     def exec_throw(self, stmt: ThrowStmt, env: Environment) -> None:
-        """执行抛出语句"""
+        """执行抛语句"""
         value = self.eval_expression(stmt.expression, env)
         if isinstance(value, str):
             raise 运行时错误(value, stmt.line, stmt.column, self.source)
@@ -631,7 +631,7 @@ class StatementExecutor(LogicExecutor):
             env.exports.append(stmt.name)
 
     def exec_trait_decl(self, stmt: TraitDecl, env: Environment) -> None:
-        """执行特征声明
+        """执行特声明
 
         带方法体的 ``函数`` 是默认实现，存入 ``methods`` 供类型直接继承；
         ``抽象`` 方法只有签名、没有默认体，记入 ``abstract_methods``，

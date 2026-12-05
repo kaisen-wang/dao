@@ -40,9 +40,8 @@ def run_ast(source: str):
 
 def test_vm_variable_annotation_replaces_value_matches_ast():
     """简单替换型注解：VM 与 AST 模式结果一致。"""
-    src = """\
-函数 加一(x)
-  返回 x + 1
+    src = """函数 加一(x)
+  返 x + 1
 
 @加一
 定义 x = 10
@@ -54,9 +53,8 @@ x
 
 def test_vm_annotation_with_positional_args_matches_ast():
     """带位置参数的注解：被装饰对象作为第一个参数，其后是注解参数。"""
-    src = """\
-函数 增加(v, n)
-  返回 v + n
+    src = """函数 增加(v, n)
+  返 v + n
 
 @增加(5)
 定义 x = 10
@@ -68,11 +66,10 @@ x
 
 def test_vm_multiple_annotations_apply_bottom_up():
     """多个注解按书写顺序的逆序应用（先乘二 20，再加一 21）。"""
-    src = """\
-函数 加一(x)
-  返回 x + 1
+    src = """函数 加一(x)
+  返 x + 1
 函数 乘二(x)
-  返回 x * 2
+  返 x * 2
 
 @加一
 @乘二
@@ -85,9 +82,8 @@ x
 
 def test_vm_annotation_returning_none_keeps_original():
     """注解返回 None 时保留原对象，不替换。"""
-    src = """\
-函数 无操作(x)
-  返回 空
+    src = """函数 无操作(x)
+  返 空
 
 @无操作
 定义 x = 10
@@ -99,13 +95,12 @@ x
 
 def test_vm_function_annotation_matches_ast():
     """函数声明上的注解同样被应用，包装后写回同名变量。"""
-    src = """\
-函数 包装(fn)
-  返回 fn
+    src = """函数 包装(fn)
+  返 fn
 
 @包装
 函数 f(x)
-  返回 x + 1
+  返 x + 1
 
 f(5)
 """
@@ -115,9 +110,8 @@ f(5)
 
 def test_vm_kwargs_annotation_delegates_to_ast_interpreter():
     """带关键字参数的注解委托内嵌 AST 解释器执行，语义与 AST 模式一致。"""
-    src = """\
-函数 增加(v, n)
-  返回 v + n
+    src = """函数 增加(v, n)
+  返 v + n
 
 @增加(n=5)
 定义 x = 10

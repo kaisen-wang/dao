@@ -59,10 +59,13 @@ def _jit_run(source: str):
 代表性源码 = {
     "默认参数与关键字": (
         "函数 f(a, b=2, c=3)\n"
-        "    返回 a*100+b*10+c\n"
+        """    返 a*100+b*10+c
+"""
         "打印(f(1, c=7))"
     ),
-    "变长参数": "函数 f(a, ...剩余)\n    返回 剩余\n打印(f(1, 2, 3))",
+    "变长参数": """函数 f(a, ...剩余)
+    返 剩余
+打印(f(1, 2, 3))""",
     "生成器": (
         "函数 g()\n"
         "    产出 1\n"
@@ -70,7 +73,9 @@ def _jit_run(source: str):
         "遍历 x 在 g()\n"
         "    打印(x)"
     ),
-    "异步等待": "异步函数 f()\n    返回 42\n打印(等待 f())",
+    "异步等待": """异步函数 f()
+    返 42
+打印(待 f())""",
     "常量重写": "常量 X = 1\nX = 2\n打印(X)",
     "断言失败": '断言 假, "错了"\n打印("到此")',
     "列表与字典展开": (
@@ -92,7 +97,10 @@ def _jit_run(source: str):
         "打印(色.红)"
     ),
     "并行语句": '并行\n    打印("甲")\n    打印("乙")',
-    "运算符重载": "类型 点\n    运算符+(别的)\n        返回 99\n打印(点()+点())",
+    "运算符重载": """类型 点
+    运算符+(别的)
+        返 99
+打印(点()+点())""",
 }
 
 
@@ -109,7 +117,10 @@ class TestVM加JIT对齐:
     def test_调用位置参数展开与ast一致(self):
         # 解析器不支持 f(1, ...其余) 语法，直接构造 AST。
         def 程序():
-            prog = Parser(Lexer("函数 f(a, b)\n    返回 a + b\n定义 其余 = [1, 2]\n").tokenize()).parse()
+            prog = Parser(Lexer("""函数 f(a, b)
+    返 a + b
+定义 其余 = [1, 2]
+""").tokenize()).parse()
             调用 = FunctionCall(
                 callee=Identifier(name="f"),
                 arguments=[NumberLiteral(value=1), SpreadExpr(expression=Identifier(name="其余"))],

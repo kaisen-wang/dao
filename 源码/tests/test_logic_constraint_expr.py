@@ -73,21 +73,24 @@ class TestAndNewlineContinuation:
 
     def test_newline_after_and_continues_right_operand(self):
         """真 并且\\n假 并且\\n真 解析为嵌套 BinaryOp"""
-        _, expr = parse_expr("真 并且\n假 并且\n真")
+        _, expr = parse_expr("""真 与
+假 与
+真""")
         assert isinstance(expr, BinaryOp)
-        assert expr.operator == "并且"
+        assert expr.operator == '与'
 
     def test_inequality_chain_across_lines(self):
         """数独/调度风格：?a != ?b 并且\\n?b != ?c"""
-        _, expr = parse_expr("?a != ?b 并且\n?b != ?c")
+        _, expr = parse_expr("""?a != ?b 与
+?b != ?c""")
         assert isinstance(expr, BinaryOp)
-        assert expr.operator == "并且"
+        assert expr.operator == '与'
 
     def test_single_line_and_unchanged(self):
-        """单行 并且 场景不受影响"""
-        _, expr = parse_expr("真 并且 假")
+        '单行 与 场景不受影响'
+        _, expr = parse_expr('真 与 假')
         assert isinstance(expr, BinaryOp)
-        assert expr.operator == "并且"
+        assert expr.operator == '与'
 
 
 class TestLogicExamplesParse:

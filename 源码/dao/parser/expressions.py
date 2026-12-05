@@ -22,7 +22,6 @@ from ..ast_nodes import (
     ListPattern,
     LogicConstraint,
     LogicCut,
-    LogicNegation,
     LogicQuery,
     LogicVariable,
     MemberAccess,
@@ -113,13 +112,13 @@ class ExpressionParser:
     # ========================
 
     def parse_or(self) -> Expression:
-        """解析 或者 表达式"""
+        """解析 或 表达式"""
         left = self.parse_and()
         while self.match(TokenType.或者):
             right = self.parse_and()
             left = BinaryOp(
                 left=left,
-                operator="或者",
+                operator="或",
                 right=right,
                 line=left.line,
                 column=left.column,
@@ -127,17 +126,17 @@ class ExpressionParser:
         return left
 
     def parse_and(self) -> Expression:
-        """解析 并且 表达式"""
+        """解析 与 表达式"""
         left = self.parse_not()
         while self.match(TokenType.并且):
-            # 行尾 ``并且`` 后允许换行续写（如数独/调度示例中的多行约束），
+            # 行尾 ``与`` 后允许换行续写（如数独/调度示例中的多行约束），
             # 跳过换行后继续解析右侧表达式，单行场景不受影响。
             while self.current.type == TokenType.换行:
                 self.advance()
             right = self.parse_not()
             left = BinaryOp(
                 left=left,
-                operator="并且",
+                operator="与",
                 right=right,
                 line=left.line,
                 column=left.column,
@@ -145,11 +144,11 @@ class ExpressionParser:
         return left
 
     def parse_not(self) -> Expression:
-        """解析 不是/! 表达式"""
-        if self.match(TokenType.不是):
+        """解析 非/! 表达式（布尔非与逻辑否定共用“非”）"""
+        if self.match(TokenType.非):
             operand = self.parse_not()
             return UnaryOp(
-                operator="不是",
+                operator="非",
                 operand=operand,
                 line=operand.line,
                 column=operand.column,
@@ -161,7 +160,7 @@ class ExpressionParser:
                 self.advance()  # 消费 !
                 operand = self.parse_not()
                 return UnaryOp(
-                    operator="不是",
+                    operator="非",
                     operand=operand,
                     line=operand.line,
                     column=operand.column,
@@ -376,7 +375,7 @@ class ExpressionParser:
 
     def _expect_member_name(self) -> str:
         """期望一个成员名（标识符或允许作为成员名的关键字）"""
-        # 允许某些关键字作为成员名（如 父对象.初始化()）
+        # 允许某些关键字作为成员名（如 父.初始化()）
         MEMBER_KEYWORDS = {
             TokenType.初始化,
             TokenType.类型,
@@ -403,10 +402,8 @@ class ExpressionParser:
         # 宏系统相关表达式
         if token.type == TokenType.感叹号 and self.peek().type == TokenType.标识符:
             return self.parse_macro_call()
-        if token.type == TokenType.引述 or token.type == TokenType.引用:
+        if token.type == TokenType.引述:
             return self.parse_quote_block()
-        if token.type == TokenType.注入:
-            return self.parse_unquote_expr()
         if token.type == TokenType.美元注入:
             from ..ast_nodes import UnquoteExpr
 
@@ -488,31 +485,21 @@ class ExpressionParser:
                 self.advance()
                 return Identifier(name="通道", line=token.line, column=token.column)
         if token.type == TokenType.接收:
-            # 只有后面直接跟通道表达式且不是左括号时才是接收表达式
-            # 如果是左括号，说明是函数调用：接收(...)
+            # 只有后面直接跟通道表达式且不是左括号时才是收表达式
+            # 如果是左括号，说明是函数调用：收(...)
             if (
                 self.peek().type in (TokenType.标识符, TokenType.通道)
                 and self.peek(2).type != TokenType.左括号
             ):
                 return self.parse_receive_expr()
             else:
-                # 否则，'接收' 应该被视为标识符
+                # 否则，'收' 应该被视为标识符
                 self.advance()
-                return Identifier(name="接收", line=token.line, column=token.column)
+                return Identifier(name="收", line=token.line, column=token.column)
         if token.type == TokenType.发送:
-            # '发送' 作为函数名时应被视为标识符
+            # '发' 作为函数名时应被视为标识符
             self.advance()
-            return Identifier(name="发送", line=token.line, column=token.column)
-        if token.type == TokenType.互斥锁:
-            self.advance()
-            return Identifier(name="互斥锁", line=token.line, column=token.column)
-        if token.type == TokenType.原子整数:
-            self.advance()
-            return Identifier(name="原子整数", line=token.line, column=token.column)
-        if token.type == TokenType.原子布尔:
-            self.advance()
-            return Identifier(name="原子布尔", line=token.line, column=token.column)
-
+            return Identifier(name="发", line=token.line, column=token.column)
         # 数值字面量
         if token.type == TokenType.数值:
             self.advance()
@@ -575,12 +562,12 @@ class ExpressionParser:
 
             return Identifier(name=token.value, line=token.line, column=token.column)
 
-        # 本对象 (this/self)
+        # 本 (this/self)
         if token.type == TokenType.本对象:
             self.advance()
             return SelfExpr(line=token.line, column=token.column)
 
-        # 父对象 (super)
+        # 父 (super)
         if token.type == TokenType.父对象:
             self.advance()
             return SuperExpr(line=token.line, column=token.column)
@@ -631,15 +618,11 @@ class ExpressionParser:
         if token.type == TokenType.左方括号:
             return self.parse_list_literal()
 
-        # 查询表达式
+        # 查表达式
         if token.type == TokenType.查询:
             return self.parse_logic_query()
 
-        # 逻辑否定
-        if token.type == TokenType.非:
-            return self.parse_logic_negation()
-
-        # 剪枝操作符
+        # 剪操作符
         if token.type == TokenType.剪枝:
             return self.parse_logic_cut()
 
@@ -665,23 +648,23 @@ class ExpressionParser:
     # ========================
 
     def parse_logic_query(self) -> LogicQuery:
-        """解析查询表达式：查询(知识库, 目标)"""
-        token = self.advance()  # 消费 查询
+        """解析查表达式：查(知识库, 目标)"""
+        token = self.advance()  # 消费 查
 
         # 期望左括号
-        self.expect(TokenType.左括号, "查询表达式需要左括号")
+        self.expect(TokenType.左括号, "查表达式需要左括号")
 
         # 解析知识库
         knowledge_base = self.parse_expression()
 
         # 期望逗号
-        self.expect(TokenType.逗号, "查询表达式需要逗号")
+        self.expect(TokenType.逗号, "查表达式需要逗号")
 
-        # 解析查询目标
+        # 解析查目标
         goal = self.parse_expression()
 
         # 期望右括号
-        self.expect(TokenType.右括号, "查询表达式需要右括号")
+        self.expect(TokenType.右括号, "查表达式需要右括号")
 
         return LogicQuery(
             knowledge_base=knowledge_base,
@@ -690,19 +673,9 @@ class ExpressionParser:
             column=token.column,
         )
 
-    def parse_logic_negation(self) -> "LogicNegation":
-        """解析逻辑否定：非 已封禁(?用户)"""
-        token = self.advance()  # 消费 非
-        negated_expr = self.parse_expression()
-        return LogicNegation(
-            expression=negated_expr,
-            line=token.line,
-            column=token.column,
-        )
-
     def parse_logic_cut(self) -> "LogicCut":
-        """解析剪枝操作符：剪枝"""
-        token = self.advance()  # 消费 剪枝
+        """解析剪操作符：剪"""
+        token = self.advance()  # 消费 剪
         return LogicCut(line=token.line, column=token.column)
 
     def parse_logic_constraint_range(self) -> "LogicConstraint":

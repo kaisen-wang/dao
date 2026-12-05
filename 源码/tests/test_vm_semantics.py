@@ -40,19 +40,20 @@ class TestConstantPoolTypeIdentity:
 
 class TestShortCircuitLogic:
     def test_and_does_not_evaluate_right_when_left_false(self):
-        assert _vm_run("假 并且 不存在的变量") is False
+        assert _vm_run('假 与 不存在的变量') is False
 
     def test_or_does_not_evaluate_right_when_left_true(self):
-        assert _vm_run("真 或者 不存在的变量") is True
+        assert _vm_run('真 或 不存在的变量') is True
 
     def test_and_returns_right_value_when_left_true(self):
-        assert _vm_run("真 并且 5") == 5
+        assert _vm_run('真 与 5') == 5
 
     def test_or_returns_right_value_when_left_false(self):
-        assert _vm_run("假 或者 7") == 7
+        assert _vm_run('假 或 7') == 7
 
     def test_comparison_combined_with_and(self):
-        assert _vm_run("定义 x = 2\nx > 1 并且 x < 3") is True
+        assert _vm_run("""定义 x = 2
+x > 1 与 x < 3""") is True
 
 
 class TestMemberAccessErrors:
@@ -91,8 +92,13 @@ class TestMatchSemantics:
 
     def test_return_inside_case_propagates_from_function(self):
         src = (
-            "函数 f(x)\n  匹配 x\n    情况 1: 返回 10\n    情况 2: 返回 20\n"
-            "  返回 0\nf(2)"
+            """函数 f(x)
+  匹配 x
+    情况 1: 返 10
+    情况 2: 返 20
+"""
+            """  返 0
+f(2)"""
         )
         assert _vm_run(src) == 20
 

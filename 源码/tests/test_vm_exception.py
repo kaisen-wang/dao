@@ -87,9 +87,9 @@ class TestVMExceptionBasic:
 
     def test_try_catch_basic_capture(self):
         src = """
-尝试
-  抛出 "测试错误"
-捕获 err
+试
+  抛 "测试错误"
+捕 err
   打印("已捕获")
 """
         ast_result, ast_out = assert_dual_output_equal(src)
@@ -98,9 +98,9 @@ class TestVMExceptionBasic:
 
     def test_catch_variable_exposes_error_message(self):
         src = """
-尝试
-  抛出 "测试错误"
-捕获 err
+试
+  抛 "测试错误"
+捕 err
   打印(err.信息)
 """
         ast_result, ast_out = run_with_output(run_ast, src)
@@ -113,9 +113,9 @@ class TestVMExceptionBasic:
     def test_try_without_exception_runs_catch_not(self):
         src = """
 定义 日志 = ""
-尝试
+试
   日志 = 日志 + "尝试;"
-捕获 err
+捕 err
   日志 = 日志 + "捕获;"
 日志
 """
@@ -128,9 +128,9 @@ class TestVMExceptionTypeMatching:
 
     def test_catch_异常_matches_all_errors(self):
         src = """
-尝试
+试
   长度(1)
-捕获 异常: err
+捕 异常: err
   打印("兜底捕获")
 """
         ast_result, ast_out = assert_dual_output_equal(src)
@@ -140,9 +140,9 @@ class TestVMExceptionTypeMatching:
     def test_builtin_类型错误_name_reported_on_caught_error(self):
         src = """
 定义 结果 = ""
-尝试
+试
   长度(1)
-捕获 err
+捕 err
   结果 = err.类型
 结果
 """
@@ -152,9 +152,9 @@ class TestVMExceptionTypeMatching:
     def test_builtin_运行时错误_name_reported_on_caught_error(self):
         src = """
 定义 结果 = ""
-尝试
-  抛出 "boom"
-捕获 err
+试
+  抛 "boom"
+捕 err
   结果 = err.类型
 结果
 """
@@ -164,11 +164,11 @@ class TestVMExceptionTypeMatching:
     def test_typed_catch_on_custom_error_class(self):
         src = """
 类型 业务错误 继承自 错误
-尝试
-  抛出 业务错误("出错啦")
-捕获 业务错误: err
+试
+  抛 业务错误("出错啦")
+捕 业务错误: err
   打印("匹配业务错误")
-捕获 异常: err
+捕 异常: err
   打印("兜底")
 """
         ast_result, ast_out = assert_dual_output_equal(src)
@@ -183,7 +183,7 @@ class TestVMExceptionFinally:
     def test_finally_runs_after_try(self):
         src = """
 定义 日志 = ""
-尝试
+试
   日志 = 日志 + "尝试;"
 最终
   日志 = 日志 + "最终;"
@@ -195,9 +195,9 @@ class TestVMExceptionFinally:
     def test_finally_runs_after_catch(self):
         src = """
 定义 日志 = ""
-尝试
-  抛出 "boom"
-捕获 err
+试
+  抛 "boom"
+捕 err
   日志 = 日志 + "捕获;"
 最终
   日志 = 日志 + "最终;"
@@ -209,8 +209,8 @@ class TestVMExceptionFinally:
     def test_return_inside_try_still_runs_finally(self):
         src = """
 函数 f()
-  尝试
-    返回 1
+  试
+    返 1
   最终
     打印("finally")
 f()
@@ -223,7 +223,7 @@ f()
         src = """
 定义 结果 = 0
 遍历 i 从 1 到 5
-  尝试
+  试
     如果 i == 3
       跳出
     结果 = 结果 + i
@@ -239,7 +239,7 @@ f()
         src = """
 定义 结果 = 0
 遍历 i 从 1 到 3
-  尝试
+  试
     如果 i == 2
       继续
     结果 = 结果 + i
@@ -259,9 +259,9 @@ class TestVMExceptionPropagation:
         src = """
 类型 甲错误 继承自 错误
 类型 乙错误 继承自 错误
-尝试
-  抛出 甲错误("未匹配的中文错误")
-捕获 乙错误: err
+试
+  抛 甲错误("未匹配的中文错误")
+捕 乙错误: err
   打印("不该捕获")
 """
         for runner in (run_ast, run_vm):
@@ -272,15 +272,15 @@ class TestVMExceptionPropagation:
     def test_nested_try_finally_order(self):
         src = """
 定义 日志 = ""
-尝试
-  尝试
-    抛出 "内层错误"
-  捕获 err
+试
+  试
+    抛 "内层错误"
+  捕 err
     日志 = 日志 + "内捕获;"
-    抛出 "再抛"
+    抛 "再抛"
   最终
     日志 = 日志 + "内最终;"
-捕获 err
+捕 err
   日志 = 日志 + "外捕获;"
 最终
   日志 = 日志 + "外最终;"
@@ -292,9 +292,9 @@ class TestVMExceptionPropagation:
     def test_throw_string_is_caught_as_runtime_error(self):
         src = """
 定义 结果 = ""
-尝试
-  抛出 "字符串异常"
-捕获 err
+试
+  抛 "字符串异常"
+捕 err
   结果 = err.类型 + "|" + err.信息
 结果
 """
@@ -310,9 +310,9 @@ class TestVMExceptionPropagation:
     def test_throw_custom_error_object_is_caught(self):
         src = """
 类型 业务错误 继承自 错误
-尝试
-  抛出 业务错误("对象错误")
-捕获 err
+试
+  抛 业务错误("对象错误")
+捕 err
   打印(err.信息)
 """
         ast_result, ast_out = assert_dual_output_equal(src)
@@ -325,9 +325,9 @@ class TestVMExceptionJIT:
 
     def test_jit_try_catch_basic(self):
         src = """
-尝试
-  抛出 "测试错误"
-捕获 err
+试
+  抛 "测试错误"
+捕 err
   打印("已捕获")
 """
         ast_result, ast_out = run_with_output(run_ast, src)
@@ -339,7 +339,7 @@ class TestVMExceptionJIT:
     def test_jit_finally_order(self):
         src = """
 定义 日志 = ""
-尝试
+试
   日志 = 日志 + "尝试;"
 最终
   日志 = 日志 + "最终;"
@@ -351,8 +351,8 @@ class TestVMExceptionJIT:
     def test_jit_return_inside_try_still_runs_finally(self):
         src = """
 函数 f()
-  尝试
-    返回 1
+  试
+    返 1
   最终
     打印("finally")
 f()
@@ -366,15 +366,15 @@ f()
     def test_jit_nested_try_order(self):
         src = """
 定义 日志 = ""
-尝试
-  尝试
-    抛出 "内层错误"
-  捕获 err
+试
+  试
+    抛 "内层错误"
+  捕 err
     日志 = 日志 + "内捕获;"
-    抛出 "再抛"
+    抛 "再抛"
   最终
     日志 = 日志 + "内最终;"
-捕获 err
+捕 err
   日志 = 日志 + "外捕获;"
 最终
   日志 = 日志 + "外最终;"

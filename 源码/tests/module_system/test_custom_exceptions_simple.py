@@ -34,7 +34,7 @@ def test_throw_custom_error():
     source = """类型 MyError 继承自 错误
 
 函数 test()
-    抛出 MyError("test message")
+    抛 MyError("test message")
 """
     try:
         run(source)

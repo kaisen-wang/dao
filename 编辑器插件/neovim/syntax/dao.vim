@@ -1,7 +1,7 @@
 " 道语言传统正则语法高亮
 " 说明：道语言暂无 tree-sitter grammar，因此使用 Vim 原生正则高亮。
 " 关键字表完整来源于 源码/dao/tokens.py 的 KEYWORDS 字典。
-" 共 79 个键（其中「运行异步」在解释器里按内置函数处理，此处一并高亮）。
+" 共 68 个键（另含按内置函数处理的「运行异步」，此处一并高亮）。
 " 关键字按语义分为多组（声明/流程/条件/循环/模块/函数/类型/布尔/逻辑运算/
 " 异常/OOP 修饰符/OOP 结构/并发类型/并发控制/逻辑编程/宏），全部纳入
 " @daoInterp cluster 以保证模板字符串插值内同样高亮。
@@ -21,36 +21,36 @@ syn case match
 
 " 声明
 syn keyword daoDeclaration 定义 常量 函数
-" 流程 / 范围（返回、产出、默认及区间关键字）
-syn keyword daoFlow 返回 产出 默认 在 从 到
+" 流程 / 范围（返、产出及区间关键字）
+syn keyword daoFlow 返 产出 在 从 到
 " 条件分支
 syn keyword daoConditional 否则如果 如果 否则 匹配 情况
 " 循环
-syn keyword daoRepeat 当 遍历 对于 步长 跳出 继续
+syn keyword daoRepeat 当 遍历 步长 跳出 继续
 " 模块
 syn keyword daoModule 导入 导出 作为
 " 函数与宏定义 / 内置异步运行函数
-syn keyword daoFunction 定义宏 运行异步
+syn keyword daoFunction 运行异步
 " 类型声明
-syn keyword daoType 类型别名 类型 枚举 特征
+syn keyword daoType 类型别名 类型 枚举 特
 " 布尔值与空值
 syn keyword daoBoolean 真 假 空
 " 逻辑运算符（关键字形式）
-syn keyword daoOperatorKeyword 并且 或者 不是 不在 且 非
+syn keyword daoOperatorKeyword 与 或 非 不在
 " 异常处理
-syn keyword daoException 尝试 捕获 最终 抛出 断言
+syn keyword daoException 试 捕 最终 抛 断言
 " OOP 可见性 / 修饰符
-syn keyword daoOopModifier 受保护 私有 静态 抽象
+syn keyword daoOopModifier 受保护 私有 静 抽象
 " OOP 结构（继承、构造、this/super、存取器、运算符重载）
-syn keyword daoOop 运算符 继承自 初始化 本对象 父对象 实现 获取 设置
-" 并发类型（通道、锁、原子量）
-syn keyword daoConcurrencyType 原子整数 原子布尔 互斥锁 通道
+syn keyword daoOop 运算符 继承自 初始化 本 父 实 获取 设置
+" 并发类型
+syn keyword daoConcurrencyType 通道
 " 并发控制（异步、组合子、通道操作与同步）
-syn keyword daoConcurrency 异步 等待 全部 竞速 并行 发送 接收 选择 超时 同步
-" 逻辑编程（逻辑块、事实、规则、查询、剪枝、范围约束）
-syn keyword daoLogic 逻辑 事实 规则 查询 剪枝 在范围
-" 宏系统（引述、引用、注入）
-syn keyword daoMacro 引述 引用 注入
+syn keyword daoConcurrency 异步 待 全 竞 并行 发 收 选 超 同步
+" 逻辑编程（逻辑块、事实、规则、查、剪、范围约束）
+syn keyword daoLogic 逻辑 事实 规则 查 剪 在范围
+" 宏系统
+syn keyword daoMacro 宏 引
 
 " ------------------------------------------------------------------
 " 数值
@@ -58,10 +58,10 @@ syn keyword daoMacro 引述 引用 注入
 syn match daoNumber /\d[\d_]*\%(\.\d[\d_]*\)\?/
 
 " ------------------------------------------------------------------
-" 逻辑变量 ?变量、宏注入 $变量、宏调用 !宏
+" 逻辑变量 ?变量、宏注入 $/￥/¥ 变量、宏调用 !宏
 " ------------------------------------------------------------------
 syn match daoLogicVar /?[一-龥A-Za-z_][一-龥A-Za-z_0-9]*/
-syn match daoMacroInjection /\$[一-龥A-Za-z_][一-龥A-Za-z_0-9]*/
+syn match daoMacroInjection /[￥¥$][一-龥A-Za-z_][一-龥A-Za-z_0-9]*/
 syn match daoMacroCall /![一-龥A-Za-z_][一-龥A-Za-z_0-9]*/
 
 " ------------------------------------------------------------------

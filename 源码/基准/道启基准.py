@@ -32,8 +32,8 @@ MAIN_PY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 PAYLOAD = """// 道启基准负载：小规模递归 fib + 循环累加
 函数 fib(n)
     如果 n <= 1
-        返回 n
-    返回 fib(n - 1) + fib(n - 2)
+        返 n
+    返 fib(n - 1) + fib(n - 2)
 
 定义 累加 = 0
 遍历 i 从 0 到 12

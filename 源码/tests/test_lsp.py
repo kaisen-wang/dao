@@ -18,7 +18,8 @@ from dao.lsp.protocol import encode_message, read_message, write_message
 GOOD = (
     "定义 甲 = 1\n"
     "函数 加(甲, 乙)\n"
-    "  返回 甲 + 乙\n"
+    """  返 甲 + 乙
+"""
     "类型 人\n"
     '  定义 名字 = "张三"\n'
 )

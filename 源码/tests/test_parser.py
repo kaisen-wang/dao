@@ -130,7 +130,9 @@ class TestParserFunctions:
     """函数解析测试"""
 
     def test_function_decl(self):
-        source = "函数 加法(甲, 乙)\n    返回 甲 + 乙\n"
+        source = """函数 加法(甲, 乙)
+    返 甲 + 乙
+"""
         ast = parse(source)
         stmt = ast.statements[0]
         assert isinstance(stmt, FunctionDecl)
@@ -144,7 +146,10 @@ class TestParserFunctions:
         assert isinstance(stmt.value, LambdaExpr)
 
     def test_lambda_block_body(self):
-        source = "定义 f = 函数(x) =>\n    定义 y = x + 1\n    返回 y\n"
+        source = """定义 f = 函数(x) =>
+    定义 y = x + 1
+    返 y
+"""
         ast = parse(source)
         stmt = ast.statements[0]
         assert isinstance(stmt.value, LambdaExpr)

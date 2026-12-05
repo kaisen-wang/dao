@@ -166,19 +166,19 @@
     },
     "kw-control-repeat": {
       "name": "keyword.control.repeat.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:当|遍历|对于|步长|跳出|继续)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:当|遍历|步长|跳出|继续)(?![\\p{L}\\p{N}_])"
     },
     "kw-control-return": {
       "name": "keyword.control.return.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:返回|产出)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:返|产出)(?![\\p{L}\\p{N}_])"
     },
     "kw-control-flow": {
       "name": "keyword.control.flow.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:在|从|到|默认)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:在|从|到)(?![\\p{L}\\p{N}_])"
     },
     "kw-exception": {
       "name": "keyword.control.exception.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:尝试|捕获|最终|抛出|断言)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:试|捕|最终|抛|断言)(?![\\p{L}\\p{N}_])"
     },
     "kw-declaration-function": {
       "name": "keyword.declaration.function.dao",
@@ -194,7 +194,7 @@
     },
     "kw-oop-modifier": {
       "name": "storage.modifier.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:受保护|私有|静态|抽象)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:受保护|私有|静|抽象)(?![\\p{L}\\p{N}_])"
     },
     "kw-oop-class": {
       "name": "entity.name.type.class.dao",
@@ -206,11 +206,11 @@
     },
     "kw-oop-trait": {
       "name": "entity.name.type.trait.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:特征)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:特)(?![\\p{L}\\p{N}_])"
     },
     "kw-oop-inheritance": {
       "name": "keyword.other.inheritance.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:继承自|实现)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:继承自|实)(?![\\p{L}\\p{N}_])"
     },
     "kw-oop-constructor": {
       "name": "keyword.other.constructor.dao",
@@ -218,11 +218,11 @@
     },
     "kw-oop-self": {
       "name": "variable.language.this.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:本对象)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:本)(?![\\p{L}\\p{N}_])"
     },
     "kw-oop-super": {
       "name": "variable.language.super.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:父对象)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:父)(?![\\p{L}\\p{N}_])"
     },
     "kw-oop-accessor": {
       "name": "keyword.other.accessor.dao",
@@ -234,35 +234,35 @@
     },
     "kw-concurrency-async": {
       "name": "keyword.control.async.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:异步|等待)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:异步|待)(?![\\p{L}\\p{N}_])"
     },
     "kw-concurrency-combinator": {
       "name": "keyword.other.concurrency.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:全部|竞速|并行)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:全|竞|并行)(?![\\p{L}\\p{N}_])"
     },
     "kw-concurrency-channel-op": {
       "name": "keyword.other.concurrency.channel.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:发送|接收|选择|超时|同步)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:发|收|选|超|同步)(?![\\p{L}\\p{N}_])"
     },
     "kw-concurrency-type": {
       "name": "storage.type.concurrent.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:原子整数|原子布尔|互斥锁|通道)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])通道(?![\\p{L}\\p{N}_])"
     },
     "kw-logic-decl": {
       "name": "keyword.other.logic.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:逻辑|事实|规则|查询)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:逻辑|事实|规则|查)(?![\\p{L}\\p{N}_])"
     },
     "kw-logic-op": {
       "name": "keyword.operator.logic.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:在范围|剪枝|非)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:在范围|剪|非)(?![\\p{L}\\p{N}_])"
     },
     "kw-macro-define": {
       "name": "keyword.declaration.macro.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:定义宏)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:宏)(?![\\p{L}\\p{N}_])"
     },
     "kw-macro-quote": {
       "name": "keyword.other.macro.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:引述|引用|注入)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])引(?![\\p{L}\\p{N}_])"
     },
     "kw-module-import": {
       "name": "keyword.control.import.dao",
@@ -274,7 +274,7 @@
     },
     "kw-logical-op": {
       "name": "keyword.operator.logical.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:并且|且|或者|不是|不在)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(?:与|或|非|不在)(?![\\p{L}\\p{N}_])"
     },
     "operators": {
       "name": "keyword.operator.dao",

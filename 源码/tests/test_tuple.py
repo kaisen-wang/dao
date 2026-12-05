@@ -70,7 +70,10 @@ class TestTupleLiteral:
         assert env.get("t") == (1, (2, 3))
 
     def test_tuple_in_function_return(self):
-        output = capture_output("函数 f()\n    返回 (1, 2)\n打印(f())\n")
+        output = capture_output("""函数 f()
+    返 (1, 2)
+打印(f())
+""")
         assert output == "(1, 2)"
 
     def test_tuple_destructure(self):

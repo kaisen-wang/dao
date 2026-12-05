@@ -66,22 +66,38 @@ ERROR_CASES = [
     # 多行源码：只在对应源码行下画光标
     '甲 = 1\n乙',
     '甲 = 1\n1 // 0',
-    '甲 = 1\n抛出 "坏"',
+    "甲 = 1\n抛 \"坏\"",
     '甲 = 1\n乙 = {"a": 1}\n打印(乙["b"])',
     # AST 的列表/字符串索引越界不附源码，VM 需保持同样的省略行为
     '甲 = 1\na = [1]\n打印(a[9])',
     # AST 的常量重赋值错误不带位置信息
     '常量 a = 1\na = 2',
     # 函数内未捕获异常：AST 会重包并追加调用栈（含调用点行号）
-    '函数 f(x)\n    返回 x // 0\n打印(f(1))',
-    '函数 f(x)\n    返回 未定义\n打印(f(1))',
-    '函数 f(x)\n    抛出 "函数内"\n打印(f(1))',
-    '函数 f(x)\n    返回 x // 0\n函数 g(x)\n    返回 f(x)\n打印(g(1))',
+    """函数 f(x)
+    返 x // 0
+打印(f(1))""",
+    """函数 f(x)
+    返 未定义
+打印(f(1))""",
+    """函数 f(x)
+    抛 "函数内"
+打印(f(1))""",
+    """函数 f(x)
+    返 x // 0
+函数 g(x)
+    返 f(x)
+打印(g(1))""",
     # 声明期重名（含内置名遮蔽）在 AST 侧由 Environment.define 拒绝
-    '函数 睡眠(x)\n    返回 x\n打印(睡眠(1))',
+    """函数 睡眠(x)
+    返 x
+打印(睡眠(1))""",
     '定义 打印 = 1\n打印(打印)',
     '定义 x = 1\n定义 x = 2\n打印(x)',
-    '函数 f()\n    返回 1\n函数 f()\n    返回 2\n打印(f())',
+    """函数 f()
+    返 1
+函数 f()
+    返 2
+打印(f())""",
 ]
 
 
@@ -100,13 +116,22 @@ def test_assignment_after_declaration_still_allowed(mode):
 @pytest.mark.parametrize('mode', ['vm', 'jit'])
 def test_local_shadowing_of_builtin_still_allowed(mode):
     # AST 只拒绝在声明所在作用域重名，函数内部遮蔽内置名是合法的
-    source = '函数 g()\n    函数 打印()\n        返回 7\n    返回 打印()\n打印(g())\n'
+    source = """函数 g()
+    函数 打印()
+        返 7
+    返 打印()
+打印(g())
+"""
     assert _stdout(source, mode) == _stdout(source, 'ast') == '7\n'
 
 
 @pytest.mark.parametrize('mode', ['vm', 'jit'])
 def test_caught_error_position_matches_ast(mode):
-    source = '尝试\n    1 // 0\n捕获 错误\n    打印("捕获", 错误.行, 错误.列)\n'
+    source = """试
+    1 // 0
+捕 错误
+    打印("捕获", 错误.行, 错误.列)
+"""
     assert _stdout(source, mode) == _stdout(source, 'ast')
 
 

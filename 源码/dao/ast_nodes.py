@@ -160,7 +160,7 @@ class BinaryOp(Expression):
 
 @dataclass
 class UnaryOp(Expression):
-    """一元运算：不是 x, -x"""
+    """一元运算：非 x, -x"""
 
     operator: str = ""
     operand: Expression = field(default_factory=lambda: Identifier())
@@ -264,7 +264,7 @@ class FunctionDecl(Statement):
 
 @dataclass
 class ReturnStmt(Statement):
-    """返回语句：返回 值"""
+    """返语句：返 值"""
 
     value: Expression | None = None
 
@@ -341,7 +341,7 @@ class ContinueStmt(Statement):
 
 @dataclass
 class TryStmt(Statement):
-    """尝试-捕获-最终"""
+    """试-捕-最终"""
 
     try_body: list[Statement] = field(default_factory=list)
     catches: list[dict] = field(
@@ -352,7 +352,7 @@ class TryStmt(Statement):
 
 @dataclass
 class ThrowStmt(Statement):
-    """抛出异常：抛出 错误("消息")"""
+    """抛出异常：抛 错误("消息")"""
 
     expression: Expression = field(default_factory=lambda: Identifier())
 
@@ -372,7 +372,7 @@ class AssertStmt(Statement):
 
 @dataclass
 class TraitDecl(Statement):
-    """特征声明：特征 名字 ..."""
+    """特声明：特 名字 ..."""
 
     name: str = ""
     body: list[Statement] = field(default_factory=list)
@@ -413,7 +413,7 @@ class EnumDecl(Statement):
 
 @dataclass
 class ClassDecl(Statement):
-    """类型声明：类型 名字 [继承自 父类] [实现 特征1, 特征2] ..."""
+    """类型声明：类型 名字 [继承自 父类] [实 特1, 特2] ..."""
 
     name: str = ""
     parent_name: str | None = None
@@ -438,14 +438,14 @@ class AbstractDecl(Statement):
 
 @dataclass
 class SelfExpr(Expression):
-    """本对象引用 (this/self)"""
+    """本引用 (this/self)"""
 
     pass
 
 
 @dataclass
 class SuperExpr(Expression):
-    """父对象引用 (super)"""
+    """父引用 (super)"""
 
     pass
 
@@ -605,7 +605,7 @@ class LogicFact(Expression):
 
 @dataclass
 class LogicRule(Expression):
-    """规则声明：规则: 祖父母(?祖, ?孙) 如果 父母(?祖, ?父) 并且 父母(?父, ?孙)"""
+    """规则声明：规则: 祖父母(?祖, ?孙) 如果 父母(?祖, ?父) 与 父母(?父, ?孙)"""
 
     head: "LogicFact" = field(default_factory=lambda: LogicFact())
     body: list[Expression] = field(default_factory=list)  # 规则体中的逻辑表达式
@@ -621,7 +621,7 @@ class LogicVariable(Expression):
 
 @dataclass
 class LogicQuery(Expression):
-    """查询表达式：查询(知识库, 目标)"""
+    """查表达式：查(知识库, 目标)"""
 
     knowledge_base: str = ""
     goal: Expression = field(default_factory=lambda: NullLiteral())
@@ -644,7 +644,7 @@ class LogicNegation(Expression):
 
 @dataclass
 class LogicCut(Expression):
-    """剪枝操作符：剪枝"""
+    """剪操作符：剪"""
 
     pass
 
@@ -679,21 +679,21 @@ class AsyncFunctionDecl(Statement):
 
 @dataclass
 class AwaitExpr(Expression):
-    """等待表达式：等待 表达式"""
+    """待表达式：待 表达式"""
 
     expression: Expression = field(default_factory=lambda: NullLiteral())
 
 
 @dataclass
 class AwaitAllExpr(Expression):
-    """全部等待表达式：全部(任务1, 任务2, ...)"""
+    """全待表达式：全(任务1, 任务2, ...)"""
 
     expressions: list[Expression] = field(default_factory=list)
 
 
 @dataclass
 class AwaitRaceExpr(Expression):
-    """竞速等待表达式：竞速(任务1, 任务2, ...)"""
+    """竞待表达式：竞(任务1, 任务2, ...)"""
 
     expressions: list[Expression] = field(default_factory=list)
 
@@ -714,7 +714,7 @@ class ChannelExpr(Expression):
 
 @dataclass
 class SendStmt(Statement):
-    """发送语句：发送 通道 值"""
+    """发语句：发 通道 值"""
 
     channel: Expression = field(default_factory=lambda: NullLiteral())
     value: Expression = field(default_factory=lambda: NullLiteral())
@@ -722,26 +722,26 @@ class SendStmt(Statement):
 
 @dataclass
 class ReceiveExpr(Expression):
-    """接收表达式：接收 通道"""
+    """收表达式：收 通道"""
 
     channel: Expression = field(default_factory=lambda: NullLiteral())
 
 
 @dataclass
 class SelectStmt(Statement):
-    """选择语句：选择 { 情况 接收 ch as val: ... 情况 超时(秒数): ... }"""
+    """选语句：选 { 情况 收 ch as val: ... 情况 超(秒数): ... }"""
 
     cases: list[Expression] = field(default_factory=list)  # SelectCase 节点
 
 
 @dataclass
 class SelectCase(ASTNode):
-    """选择分支：情况 接收通道 as var 或 情况 超时(秒数)"""
+    """选分支：情况 收通道 as var 或 情况 超(秒数)"""
 
     type: str = ""  # "receive" 或 "timeout"
-    channel: Expression | None = None  # 接收情况的通道
-    variable: str | None = None  # 接收情况绑定的变量
-    timeout_value: Expression | None = None  # 超时情况的时间值
+    channel: Expression | None = None  # 收情况的通道
+    variable: str | None = None  # 收情况绑定的变量
+    timeout_value: Expression | None = None  # 超情况的时间值
     body: list[Statement] = field(default_factory=list)
 
 
@@ -760,7 +760,7 @@ class SyncStmt(Statement):
 
 @dataclass
 class MacroDefinition(Statement):
-    """宏定义：定义宏 名称(参数) { 引述块 }"""
+    """宏定义：宏 名称(参数) { 引块 }"""
 
     name: str = ""
     parameters: list[str] = field(default_factory=list)
@@ -770,14 +770,14 @@ class MacroDefinition(Statement):
 
 @dataclass
 class QuoteBlock(Expression):
-    """引述块：引述 { 代码块 }"""
+    """引块：引 { 代码块 }"""
 
     body: list[Statement] = field(default_factory=list)
 
 
 @dataclass
 class UnquoteExpr(Expression):
-    """注入表达式：注入 表达式"""
+    """宏注入表达式：$变量"""
 
     expression: Expression = field(default_factory=lambda: NullLiteral())
 
@@ -797,7 +797,7 @@ class MacroCall(Expression):
 
 @dataclass
 class PatternBranch(ASTNode):
-    """模式分支：模式 [当 守卫] => 引述体"""
+    """模式分支：模式 [当 守卫] => 引体"""
 
     pattern: Expression = field(default_factory=lambda: Identifier())
     guard: Expression | None = None

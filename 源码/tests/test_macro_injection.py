@@ -34,8 +34,10 @@ def run(source: str) -> str:
 def macro_returning(body_line: str) -> str:
     """构造一个把块内容作为整体返回的宏"""
     return (
-        "定义宏 取值(块)\n"
-        "    返回 引述\n"
+        """宏 取值(块)
+"""
+        """    返 引
+"""
         "        定义 x = $块\n"
         "        x\n"
         "定义 r = !取值()\n"

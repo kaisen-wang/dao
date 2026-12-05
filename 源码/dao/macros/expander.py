@@ -4,7 +4,7 @@
 
 宏展开器是道语言宏系统的核心组件，负责：
 1. 找到代码中的宏调用
-2. 替换为对应的引述块
+2. 替换为对应的引块
 3. 注入表达式值
 4. 处理递归宏调用
 5. 防止无限递归
@@ -19,7 +19,7 @@
 1. 识别宏调用（!前缀）
 2. 查找对应的宏定义
 3. 应用参数绑定
-4. 展开引述块
+4. 展开引块
 5. 处理注入表达式
 6. 递归处理结果中的宏调用
 """
@@ -95,7 +95,7 @@ class MacroExpander:
         if isinstance(node, MacroCall):
             return self._expand_macro_call(node, recursion_depth)
 
-        # 处理引述块
+        # 处理引块
         if isinstance(node, QuoteBlock):
             return self._expand_quote_block(node, recursion_depth)
 
@@ -275,8 +275,8 @@ class MacroExpander:
         return False
 
     def _expand_quote_block(self, block: QuoteBlock, recursion_depth: int):
-        """处理引述块"""
-        # 引述块内的代码在宏展开阶段保持原样
+        """处理引块"""
+        # 引块内的代码在宏展开阶段保持原样
         return QuoteBlock(body=block.body.copy())
 
     def _expand_unquote_expr(self, expr: UnquoteExpr, recursion_depth: int):

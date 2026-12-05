@@ -332,9 +332,6 @@ class LexerReaders:
                 self._make_token(TokenType.异步, "异步", start_line, start_col),
                 self._make_token(TokenType.函数, "函数", start_line, start_col + 2),
             )
-        elif word == "运行异步":
-            # 运行异步是内置函数名，作为标识符处理
-            return self._make_token(TokenType.标识符, word, start_line, start_col)
         elif word == "异步":
             # 纯前瞻：不移动游标即可判定下一词是否为「函数」，
             # 命中后再显式消费，彻底避免遗漏 bracket_depth 等状态回退。
@@ -422,11 +419,11 @@ class LexerReaders:
         if two_chars == "&&":
             self.advance()
             self.advance()
-            return self._make_token(TokenType.并且, "并且", line, col)
+            return self._make_token(TokenType.并且, "与", line, col)
         if two_chars == "||":
             self.advance()
             self.advance()
-            return self._make_token(TokenType.或者, "或者", line, col)
+            return self._make_token(TokenType.或者, "或", line, col)
 
         # 单字符运算符
         single_ops = {
@@ -497,7 +494,7 @@ class LexerReaders:
         return self._make_token(TokenType.标识符, word, start_line, start_col)
 
     def _read_macro_injection(self) -> Token:
-        """读取宏注入表达式 ($变量名)"""
+        """读取宏注入表达式（$变量 / ￥变量 / ¥变量）"""
         start_line = self.line
         start_col = self.column
         self.advance()  # 跳过 $

@@ -71,8 +71,8 @@ class TestVMMacroBasics:
 
     def test_custom_macro_definition_and_call(self):
         src = """
-定义宏 加一(x)
-  返回 引述 $x + 1
+宏 加一(x)
+  返 引 $x + 1
 定义 结果 = !加一(5)
 结果
 """
@@ -81,8 +81,8 @@ class TestVMMacroBasics:
 
     def test_macro_parameter_substitution_with_multiple_params(self):
         src = """
-定义宏 计算(a, b, c)
-  返回 引述 ($a + $b) * $c
+宏 计算(a, b, c)
+  返 引 ($a + $b) * $c
 定义 结果 = !计算(1, 2, 3)
 结果
 """
@@ -91,8 +91,8 @@ class TestVMMacroBasics:
 
     def test_macro_with_optional_default_parameter(self):
         src = """
-定义宏 可选参数(x, y=10)
-  返回 引述 $x + $y
+宏 可选参数(x, y=10)
+  返 引 $x + $y
 定义 r1 = !可选参数(5)
 定义 r2 = !可选参数(5, 20)
 r1 + r2
@@ -102,8 +102,8 @@ r1 + r2
 
     def test_macro_can_be_called_multiple_times(self):
         src = """
-定义宏 双倍(x)
-  返回 引述 $x * 2
+宏 双倍(x)
+  返 引 $x * 2
 定义 a = !双倍(3)
 定义 b = !双倍(7)
 文本(a) + "|" + 文本(b)
@@ -117,8 +117,8 @@ class TestVMMacroHygieneAndRecursion:
 
     def test_hygienic_macro_does_not_overwrite_outer_variable(self):
         src = """
-定义宏 卫生测试(x)
-  返回 引述
+宏 卫生测试(x)
+  返 引
     定义 temp = $x * 2
     temp
 定义 temp = 10
@@ -130,8 +130,8 @@ class TestVMMacroHygieneAndRecursion:
 
     def test_recursive_macro(self):
         src = """
-定义宏 递归宏(n)
-  返回 引述
+宏 递归宏(n)
+  返 引
     如果 $n == 0
       0
     否则
@@ -148,8 +148,8 @@ class TestVMMacroInjectionAndPattern:
 
     def test_macro_block_injection_returns_list_whole(self):
         src = """
-定义宏 包裹(块)
-  返回 引述
+宏 包裹(块)
+  返 引
     定义 x = $块
     x
 定义 r = !包裹()
@@ -161,9 +161,9 @@ r
 
     def test_pattern_macro_literal_match(self):
         src = """
-定义宏 描述(值) 匹配
-  0 => 引述 "零"
-  _ => 引述 "非零"
+宏 描述(值) 匹配
+  0 => 引 "零"
+  _ => 引 "非零"
 定义 a = !描述(0)
 定义 b = !描述(5)
 文本(a) + "|" + 文本(b)
@@ -173,8 +173,8 @@ r
 
     def test_pattern_macro_list_destructure(self):
         src = """
-定义宏 头部(列表) 匹配
-  [头, ...尾] => 引述 $头
+宏 头部(列表) 匹配
+  [头, ...尾] => 引 $头
 定义 r = !头部([10, 20, 30])
 r
 """
@@ -216,7 +216,7 @@ class TestVMMacroAnnotation:
     def test_annotation_with_positional_args_matches_ast(self):
         src = """
 函数 增加(v, n)
-  返回 v + n
+  返 v + n
 @增加(5)
 定义 x = 10
 x
@@ -228,7 +228,7 @@ x
     def test_annotation_with_kwargs_follows_ast_semantics(self):
         src = """
 函数 增加(v, n)
-  返回 v + n
+  返 v + n
 @增加(n=5)
 定义 x = 10
 x
@@ -245,8 +245,8 @@ class TestVMMacroConsistencyAndErrors:
 
     def test_ast_vm_output_consistency_for_macro_call(self):
         src = """
-定义宏 加一(x)
-  返回 引述 $x + 1
+宏 加一(x)
+  返 引 $x + 1
 打印(!加一(5))
 """
         ast_result, ast_out = assert_dual_output_equal(src)

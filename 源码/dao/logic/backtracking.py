@@ -5,6 +5,7 @@ from typing import Any
 
 from .core import (
     KnowledgeBase,
+    LogicNegationGoal,
     LogicStruct,
     LogicVariable,
     Substitution,
@@ -95,6 +96,13 @@ class Backtracker:
 
         # 检查剪枝信号
         if self._cut_active:
+            return
+
+        # 否定即失败：用独立的回溯器判定内层是否有解，避免内层剪枝/绑定污染外层
+        if isinstance(goal, LogicNegationGoal):
+            inner = Backtracker(self.kb, self.constraint_solver.constraints)
+            if not any(inner.search(goal.goal, substitution.copy())):
+                yield substitution
             return
 
         if isinstance(goal, LogicStruct):
