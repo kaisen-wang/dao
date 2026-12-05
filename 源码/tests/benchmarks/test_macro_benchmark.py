@@ -174,7 +174,7 @@ def benchmark_end_to_end():
     print("=== 端到端宏执行基准测试 ===\n")
 
     # 测试1：@除非 宏端到端
-    source_除非 = '设 结果 = !除非(1 > 2)\n    42'
+    source_除非 = '结果 = !除非(1 > 2)\n    42'
     stats = measure_time(
         lambda: Interpreter().execute(Parser(Lexer(source_除非).tokenize()).parse()),
         100,
@@ -183,7 +183,7 @@ def benchmark_end_to_end():
     print(f"   平均: {stats['avg_ms']:.3f}ms, P95: {stats['p95_ms']:.3f}ms\n")
 
     # 测试2：@延迟 宏端到端
-    source_延迟 = '设 值 = !延迟()\n    1 + 2'
+    source_延迟 = '值 = !延迟()\n    1 + 2'
     stats = measure_time(
         lambda: Interpreter().execute(Parser(Lexer(source_延迟).tokenize()).parse()),
         100,
@@ -195,7 +195,7 @@ def benchmark_end_to_end():
     source_自定义 = '''
 定义宏 双倍(x)
     返回 引述 $x * 2
-设 结果 = !双倍(21)
+结果 = !双倍(21)
     '''
     stats = measure_time(
         lambda: Interpreter().execute(Parser(Lexer(source_自定义).tokenize()).parse()),

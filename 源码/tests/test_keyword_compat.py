@@ -34,6 +34,7 @@ from dao.parser import Parser
 高频词 = [
     "步长", "设置", "默认", "静态", "获取", "全部", "规则", "事实",
     "异步", "等待", "通道", "发送", "接收", "选择", "超时",
+    "设",  # 原赋值关键字，移除后可作普通标识符
 ]
 
 
@@ -91,7 +92,7 @@ def test_真实案例_从异步导入():
 
 
 def test_设置可作为赋值目标():
-    source = "定义 设置 = 1\n设 设置 = 9\n打印(设置)\n"
+    source = "定义 设置 = 1\n设置 = 9\n打印(设置)\n"
     ast = parse(source)
     assert isinstance(ast.statements[1], Assignment)
     assert run(source).strip() == "9"
@@ -127,6 +128,12 @@ def test_高频词作循环变量名():
     assert run(source).split() == ["1", "2"]
 
 
+def test_已移除的设关键字给出明确提示():
+    with pytest.raises(语法错误) as exc_info:
+        parse("设 甲 = 1\n")
+    assert "“设”关键字已移除" in str(exc_info.value)
+
+
 # ---------- 保留字诊断 ----------
 
 
@@ -134,7 +141,6 @@ def test_高频词作循环变量名():
     ("源码", "期望片段"),
     [
         ("定义 定义 = 1\n", "“定义”是保留关键字，不能用作变量名"),
-        ("设 定义 = 1\n", "“定义”是保留关键字，不能用作变量名"),
         ("函数 f(如果=1)\n    返回 1\n", "“如果”是保留关键字，不能用作参数名"),
     ],
 )

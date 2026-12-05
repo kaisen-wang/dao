@@ -19,8 +19,8 @@
         "启用": 真,
         "提供者": "ollama",
         "主机": "http://localhost:11434",
-        "模型": "lfm3-omni:latest",
-        "最大token": 512,
+        "模型": "gemma4:e4b",
+        "最大token": 25600,
         "超时": 30
     },
     "客服": {

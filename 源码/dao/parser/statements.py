@@ -121,8 +121,6 @@ class StatementParser(
                 return self.parse_variable_decl(is_constant=False)
             case TokenType.常量:
                 return self.parse_variable_decl(is_constant=True)
-            case TokenType.设:
-                return self.parse_set_stmt()
             case TokenType.函数:
                 return self.parse_function_decl()
             case TokenType.初始化:

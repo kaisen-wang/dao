@@ -20,7 +20,7 @@ syn case match
 " ------------------------------------------------------------------
 
 " 声明
-syn keyword daoDeclaration 定义 常量 设 函数
+syn keyword daoDeclaration 定义 常量 函数
 " 流程 / 范围（返回、产出、默认及区间关键字）
 syn keyword daoFlow 返回 产出 默认 在 从 到
 " 条件分支

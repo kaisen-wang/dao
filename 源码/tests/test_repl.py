@@ -106,11 +106,11 @@ def test_未知命令给出提示(monkeypatch, capsys):
 
 @pytest.mark.parametrize('line, expected', [
     ('打印("a:")', False),          # 字符串里的冒号
-    ('设 s = "abc:"', False),
+    ('s = "abc:"', False),
     ('打印("""a:""")', False),       # 三引号字符串里的冒号
     ('注：注释：', False),            # 行注释里的冒号
     ('// 注释：', False),
-    ('设 d = {"a": 1}', False),      # 字典字面量里的冒号（括号内层）
+    ('d = {"a": 1}', False),      # 字典字面量里的冒号（括号内层）
     ('如果 x: 打印(x)', False),      # 单行语句，冒号后还有代码
     ('x + 2', False),
     ('函数表 = 1', False),           # 以关键字开头但不是独立关键字

@@ -17,6 +17,13 @@ class ExpressionAndAssignmentParser:
 
     def parse_expression_or_assignment(self) -> Statement:
         """解析表达式语句或赋值语句"""
+        if (
+            self.current.type == TokenType.标识符
+            and self.current.value == "设"
+            and self._is_identifier_like(self.peek())
+            and self.peek(2).type == TokenType.赋值
+        ):
+            raise self._error("“设”关键字已移除，赋值请直接写“变量名 = 值”")
         expr = self.parse_expression()
 
         if self.match(TokenType.赋值):

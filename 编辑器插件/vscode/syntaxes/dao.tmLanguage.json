@@ -135,7 +135,6 @@
         { "include": "#kw-control-flow" },
         { "include": "#kw-exception" },
         { "include": "#kw-declaration-function" },
-        { "include": "#kw-declaration-variable" },
         { "include": "#kw-declaration-constant" },
         { "include": "#kw-type-alias" },
         { "include": "#kw-oop-modifier" },
@@ -184,10 +183,6 @@
     "kw-declaration-function": {
       "name": "keyword.declaration.function.dao",
       "match": "(?<![\\p{L}\\p{N}_])(?:定义|函数)(?![\\p{L}\\p{N}_])"
-    },
-    "kw-declaration-variable": {
-      "name": "keyword.declaration.variable.dao",
-      "match": "(?<![\\p{L}\\p{N}_])(?:设)(?![\\p{L}\\p{N}_])"
     },
     "kw-declaration-constant": {
       "name": "keyword.declaration.constant.dao",

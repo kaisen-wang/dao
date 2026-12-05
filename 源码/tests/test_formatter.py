@@ -117,11 +117,11 @@ def test_注释内容不被改写():
 
 def test_关键字与赋值空格规范():
     """多余空白折叠为单个空格，赋值号两侧补空格，复合运算符不变。"""
-    source = "定义  甲=1\n如果  甲>=0  //  比较\n  设 甲=甲+1\n"
+    source = "定义  甲=1\n如果  甲>=0  //  比较\n  甲=甲+1\n"
     formatted = format_source(source)
     assert "定义 甲 = 1" in formatted
     assert "如果 甲>=0 //  比较" in formatted
-    assert "    设 甲 = 甲+1" in formatted
+    assert "    甲 = 甲+1" in formatted
 
 
 def test_格式化不改变Token语义():

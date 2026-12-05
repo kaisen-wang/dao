@@ -269,7 +269,7 @@ def test_内置函数与标准库补全():
 
 def test_当前文档标识符补全():
     """当前文档里出现的标识符也进入补全候选。"""
-    src = "定义 我的变量 = 42\n设 另一个量 = 我的变量\n"
+    src = "定义 我的变量 = 42\n另一个量 = 我的变量\n"
     labels = {item["label"] for item in features.completion_list(src)["items"]}
     assert "我的变量" in labels
     assert "另一个量" in labels

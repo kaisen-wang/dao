@@ -85,7 +85,6 @@ _DECL_KINDS = {
 KEYWORD_DOCS: dict[str, str] = {
     "定义": "声明一个变量，例如：定义 甲 = 1",
     "常量": "声明一个不可重新赋值的常量",
-    "设": "为已有变量赋值",
     "函数": "声明一个函数，例如：函数 加(甲, 乙) ... 返回 甲 + 乙",
     "返回": "从函数中返回一个值",
     "如果": "条件分支：如果 条件 ... 否则 ...",
@@ -414,7 +413,7 @@ def _local_completion_symbols(source: str, line: int, character: int) -> dict[st
     """提取光标之前的局部变量与函数参数（作用域相关性最高的候选）。
 
     这是基于文本的近似：扫描光标行及之前的代码，识别 ``函数 名(参数...)``
-    的参数以及 ``定义`` / ``设`` / ``常量`` 声明的变量。错误源码下同样安全。
+    的参数以及 ``定义`` / ``常量`` 声明的变量。错误源码下同样安全。
     """
     result: dict[str, dict] = {}
     for index, text in enumerate((source or "").splitlines()):
@@ -439,7 +438,7 @@ def _local_completion_symbols(source: str, line: int, character: int) -> dict[st
                         },
                     )
         # 局部变量声明（含光标所在行，便于输入到一半时补全）。
-        match = re.match(r"(?:定义|设|常量)\s+([^\W\d_][\w]*)\s*=", stripped)
+        match = re.match(r"(?:定义|常量)\s+([^\W\d_][\w]*)\s*=", stripped)
         if match:
             name = match.group(1)
             result.setdefault(

@@ -93,7 +93,7 @@ class TestJitNative:
         source = (
             "定义 总和 = 0\n"
             "遍历 i 从 0 到 4999\n"
-            "    设 总和 = 总和 + i\n"
+            "    总和 = 总和 + i\n"
             "总和"
         )
         expected, _ = run_vm(source)

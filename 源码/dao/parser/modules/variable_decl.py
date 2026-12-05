@@ -1,10 +1,8 @@
 """变量/常量声明解析混入"""
 
 from ...ast_nodes import (
-    Assignment,
     DestructureAssign,
     DestructureTarget,
-    Identifier,
     VariableDecl,
 )
 from ...tokens import TokenType
@@ -43,24 +41,6 @@ class VariableDeclParser:
             value=value,
             is_constant=is_constant,
             type_annotation=type_annotation,
-            line=token.line,
-            column=token.column,
-        )
-
-    def parse_set_stmt(self) -> Assignment:
-        """解析设语句：设 x = 值（重新赋值）"""
-        token = self.advance()  # 消费 设
-        name_token = self.expect_identifier_or_keyword("赋值需要一个变量名")
-        self.expect(TokenType.赋值, "赋值需要 '='")
-        value = self.parse_expression()
-        self.match(TokenType.换行)
-        return Assignment(
-            target=Identifier(
-                name=name_token.value,
-                line=name_token.line,
-                column=name_token.column,
-            ),
-            value=value,
             line=token.line,
             column=token.column,
         )

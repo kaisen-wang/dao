@@ -48,7 +48,7 @@ def test_macro_basic_functionality():
 定义宏 加一(x)
     返回 引述 $x + 1
 
-设 结果 = !加一(5)
+结果 = !加一(5)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果") == 6
@@ -59,12 +59,12 @@ def test_macro_with_block():
     code = """
 定义宏 循环(n, 块)
     返回 引述
-        设 i = 0
+        i = 0
         当 i < $n
             $块
             i = i + 1
 
-设 总和 = 0
+总和 = 0
 !循环(5)
     总和 = 总和 + i
 """
@@ -79,7 +79,7 @@ def test_quote_unquote():
     返回 引述
         $a * $b + $a
 
-设 结果 = !构建表达式(2, 3)
+结果 = !构建表达式(2, 3)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果") == 2 * 3 + 2
@@ -90,11 +90,11 @@ def test_hygienic_macro():
     code = """
 定义宏 卫生测试(x)
     返回 引述
-        设 temp = $x * 2
+        temp = $x * 2
         temp
 
-设 temp = 10
-设 结果 = !卫生测试(5)
+temp = 10
+结果 = !卫生测试(5)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果") == 10
@@ -108,7 +108,7 @@ def test_macro_with_multiple_params():
     返回 引述
         ($a + $b) * $c
 
-设 结果 = !计算(1, 2, 3)
+结果 = !计算(1, 2, 3)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果") == (1 + 2) * 3
@@ -121,8 +121,8 @@ def test_macro_with_optional_params():
     返回 引述
         $x + $y
 
-设 结果1 = !可选参数(5)
-设 结果2 = !可选参数(5, 20)
+结果1 = !可选参数(5)
+结果2 = !可选参数(5, 20)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果1") == 15
@@ -139,7 +139,7 @@ def test_macro_recursion():
         否则
             $n + !递归宏($n - 1)
 
-设 结果 = !递归宏(5)
+结果 = !递归宏(5)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果") == 15
@@ -149,11 +149,11 @@ def test_macro_injection():
     """测试宏注入"""
     code = """
 定义宏 注入宏()
-    设 a = 1
-    设 b = 2
+    a = 1
+    b = 2
     返回 引述 1 + 2
 
-设 注入结果 = !注入宏()
+注入结果 = !注入宏()
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("注入结果") == 3
@@ -168,7 +168,7 @@ def test_macro_with_pipe():
 定义宏 加五(x)
     返回 引述 $x + 5
 
-设 结果 = 3 |> 平方 |> 加五
+结果 = 3 |> 平方 |> 加五
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果") == 3 * 3 + 5
@@ -180,7 +180,7 @@ def test_macro_with_pipe():
 def test_macro_undefined_error():
     """测试调用未定义的宏时报错"""
     code = """
-设 结果 = !不存在的宏(5)
+结果 = !不存在的宏(5)
 """
     from dao.errors import 运行时错误
     with pytest.raises(运行时错误, match="未找到宏定义"):
@@ -222,11 +222,11 @@ def test_macro_hygiene_no_capture():
     code = """
 定义宏 交换(a, b)
     返回 引述
-        设 _temp = $a
+        _temp = $a
         $a
 
-设 _temp = 100
-设 结果 = !交换(5, 10)
+_temp = 100
+结果 = !交换(5, 10)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("_temp") == 100
@@ -238,9 +238,9 @@ def test_macro_multiple_calls():
 定义宏 双倍(x)
     返回 引述 $x * 2
 
-设 结果1 = !双倍(3)
-设 结果2 = !双倍(7)
-设 结果3 = !双倍(0)
+结果1 = !双倍(3)
+结果2 = !双倍(7)
+结果3 = !双倍(0)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果1") == 6
@@ -254,9 +254,9 @@ def test_macro_nested_arithmetic():
 定义宏 平方(x)
     返回 引述 $x * $x
 
-设 a = !平方(3)
-设 b = !平方(4)
-设 结果 = a + b
+a = !平方(3)
+b = !平方(4)
+结果 = a + b
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果") == 9 + 16
@@ -268,7 +268,7 @@ def test_macro_string_argument():
 定义宏 问候(名字)
     返回 引述 $名字
 
-设 结果 = !问候("世界")
+结果 = !问候("世界")
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果") == "世界"
@@ -280,7 +280,7 @@ def test_macro_boolean_argument():
 定义宏 取反(条件)
     返回 引述 不是 $条件
 
-设 结果 = !取反(真)
+结果 = !取反(真)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果") == False
@@ -292,8 +292,8 @@ def test_macro_boolean_argument():
 def test_builtin_macro_除非():
     """测试内置宏 @除非"""
     code = """
-设 温度 = 15
-设 冷 = 假
+温度 = 15
+冷 = 假
 !除非(温度 > 20)
     冷 = 真
 """
@@ -304,8 +304,8 @@ def test_builtin_macro_除非():
 def test_builtin_macro_除非_false():
     """测试内置宏 @除非 条件为真时不执行"""
     code = """
-设 温度 = 25
-设 冷 = 假
+温度 = 25
+冷 = 假
 !除非(温度 > 20)
     冷 = 真
 """
@@ -316,7 +316,7 @@ def test_builtin_macro_除非_false():
 def test_builtin_macro_日志():
     """测试内置宏 @日志"""
     code = """
-设 值 = 0
+值 = 0
 !日志("测试函数")
     值 = 42
 """
@@ -327,8 +327,8 @@ def test_builtin_macro_日志():
 def test_builtin_macro_延迟():
     """测试内置宏 @延迟"""
     code = """
-设 计数 = 0
-设 结果 = !延迟(计数 + 1)
+计数 = 0
+结果 = !延迟(计数 + 1)
 """
     result, interpreter = run_code(code)
     # 延迟宏应返回计算结果
@@ -338,12 +338,12 @@ def test_builtin_macro_延迟():
 def test_builtin_macro_缓存():
     """测试内置宏 @缓存"""
     code = """
-设 _缓存表 = {}
-设 调用次数 = 0
-设 结果1 = !缓存("键1")
+_缓存表 = {}
+调用次数 = 0
+结果1 = !缓存("键1")
     调用次数 = 调用次数 + 1
     调用次数
-设 结果2 = !缓存("键1")
+结果2 = !缓存("键1")
     调用次数 = 调用次数 + 1
     调用次数
 """
@@ -378,7 +378,7 @@ def test_builtin_macro_user_override():
         如果 $条件
             $代码块
 
-设 结果 = 假
+结果 = 假
 !除非(真)
     结果 = 真
 """
@@ -427,9 +427,9 @@ def test_builtin_macro_计时_expansion():
     body = expanded.body
 
     # 验证展开结构：5个语句
-    # 1. 设 _计时开始 = 时间()
-    # 2. 设 _计时结果 = 代码块
-    # 3. 设 _计时结束 = 时间()
+    # 1. _计时开始 = 时间()
+    # 2. _计时结果 = 代码块
+    # 3. _计时结束 = 时间()
     # 4. 打印(标签, "耗时:", _计时结束 - _计时开始, "秒")
     # 5. 返回 _计时结果
     assert len(body) == 5
@@ -556,8 +556,8 @@ def test_builtin_macro_重试_expansion():
     body = expanded.body
 
     # 验证展开结构：4个语句
-    # 1. 设 _重试次数 = 0
-    # 2. 设 _重试结果 = 空
+    # 1. _重试次数 = 0
+    # 2. _重试结果 = 空
     # 3. 当 _重试次数 < 次数 ... (WhileStmt with TryStmt)
     # 4. 返回 _重试结果
     assert len(body) == 4

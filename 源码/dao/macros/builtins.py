@@ -124,26 +124,26 @@ def _register_计时(registry: MacroRegistry):
         !计时("排序")
             排序(数据)
         →
-        设 _计时开始 = 时间()
-        设 _计时 结果 = 排序(数据)
-        设 _计时 结束 = 时间()
-        打印("排序 耗时:", _计时 结束 - _计时 开始, "秒")
-        _计时 结果
+        _计时开始 = 时间()
+        _计时结果 = 排序(数据)
+        _计时结束 = 时间()
+        打印("排序 耗时:", _计时结束 - _计时开始, "秒")
+        _计时结果
     """
     body = QuoteBlock(body=[
-        # 设 _计时开始 = 时间戳()
+        # _计时开始 = 时间戳()
         VariableDecl(
             name="_计时开始",
             value=FunctionCall(
                 callee=Identifier(name="时间戳"),
             ),
         ),
-        # 设 _计时结果 = 代码块
+        # _计时结果 = 代码块
         VariableDecl(
             name="_计时结果",
             value=Identifier(name="代码块"),
         ),
-        # 设 _计时结束 = 时间戳()
+        # _计时结束 = 时间戳()
         VariableDecl(
             name="_计时结束",
             value=FunctionCall(
@@ -188,8 +188,8 @@ def _register_重试(registry: MacroRegistry):
         !重试(3)
             连接服务器()
         →
-        设 _重试次数 = 0
-        设 _重试结果 = 空
+        _重试次数 = 0
+        _重试结果 = 空
         当 _重试次数 < 3
             尝试
                 _重试结果 = 连接服务器()
@@ -201,12 +201,12 @@ def _register_重试(registry: MacroRegistry):
         _重试结果
     """
     body = QuoteBlock(body=[
-        # 设 _重试次数 = 0
+        # _重试次数 = 0
         VariableDecl(
             name="_重试次数",
             value=NumberLiteral(value=0),
         ),
-        # 设 _重试结果 = 空
+        # _重试结果 = 空
         VariableDecl(
             name="_重试结果",
             value=NullLiteral(),
@@ -287,7 +287,7 @@ def _register_日志(registry: MacroRegistry):
             处理(数据)
         →
         打印(">>> 进入: 处理数据")
-        设 _日志结果 = 处理(数据)
+        _日志结果 = 处理(数据)
         打印("<<< 退出: 处理数据")
         _日志结果
     """
@@ -305,7 +305,7 @@ def _register_日志(registry: MacroRegistry):
                 ],
             ),
         ),
-        # 设 _日志结果 = 代码块
+        # _日志结果 = 代码块
         VariableDecl(
             name="_日志结果",
             value=Identifier(name="代码块"),
@@ -348,7 +348,7 @@ def _register_缓存(registry: MacroRegistry):
         如果 键 在 _缓存表
             返回 _缓存表[键]
         否则
-            设 _缓存结果 = 查询数据库(查询键)
+            _缓存结果 = 查询数据库(查询键)
             _缓存表[键] = _缓存结果
             返回 _缓存结果
     """
@@ -370,7 +370,7 @@ def _register_缓存(registry: MacroRegistry):
                 ),
             ],
             else_body=[
-                # 设 _缓存结果 = 代码块
+                # _缓存结果 = 代码块
                 VariableDecl(
                     name="_缓存结果",
                     value=Identifier(name="代码块"),
@@ -404,22 +404,22 @@ def _register_延迟(registry: MacroRegistry):
     展开：创建一个延迟计算的值，首次访问时才执行
 
     示例：
-        设 值 = !延迟(昂贵计算())
+        值 = !延迟(昂贵计算())
         →
-        设 _延迟已计算 = 假
-        设 _延迟值 = 空
+        _延迟已计算 = 假
+        _延迟值 = 空
         如果 不是 _延迟已计算
             _延迟值 = 昂贵计算()
             _延迟已计算 = 真
         _延迟值
     """
     body = QuoteBlock(body=[
-        # 设 _延迟已计算 = 假
+        # _延迟已计算 = 假
         VariableDecl(
             name="_延迟已计算",
             value=BooleanLiteral(value=False),
         ),
-        # 设 _延迟值 = 空
+        # _延迟值 = 空
         VariableDecl(
             name="_延迟值",
             value=NullLiteral(),

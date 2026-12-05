@@ -35,7 +35,6 @@ class TokenType(Enum):
     # ========================
     定义 = auto()
     常量 = auto()
-    设 = auto()
     函数 = auto()
     返回 = auto()
 
@@ -274,7 +273,6 @@ KEYWORDS: dict[str, TokenType] = {
     # 控制流
     "定义": TokenType.定义,
     "常量": TokenType.常量,
-    "设": TokenType.设,
     "函数": TokenType.函数,
     "返回": TokenType.返回,
     "如果": TokenType.如果,

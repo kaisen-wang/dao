@@ -54,8 +54,8 @@ def test_pattern_macro_literal_match():
     0 => 引述 "零"
     _ => 引述 "非零"
 
-设 结果1 = !描述(0)
-设 结果2 = !描述(5)
+结果1 = !描述(0)
+结果2 = !描述(5)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果1") == "零"
@@ -68,7 +68,7 @@ def test_pattern_macro_variable_binding():
 定义宏 传递(值) 匹配
     x => 引述 $x
 
-设 结果 = !传递(42)
+结果 = !传递(42)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果") == 42
@@ -80,7 +80,7 @@ def test_pattern_macro_wildcard():
 定义宏 任意(值) 匹配
     _ => 引述 42
 
-设 结果 = !任意(999)
+结果 = !任意(999)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果") == 42
@@ -93,8 +93,8 @@ def test_pattern_macro_match_order():
     0 => 引述 "零"
     _ => 引述 "其他"
 
-设 结果1 = !检查(0)
-设 结果2 = !检查(1)
+结果1 = !检查(0)
+结果2 = !检查(1)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果1") == "零"
@@ -112,7 +112,7 @@ def test_pattern_macro_list_destructure():
 定义宏 头部(列表) 匹配
     [头, ...尾] => 引述 $头
 
-设 结果 = !头部([10, 20, 30])
+结果 = !头部([10, 20, 30])
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果") == 10
@@ -124,7 +124,7 @@ def test_pattern_macro_fixed_list():
 定义宏 求和(列表) 匹配
     [x, y] => 引述 $x + $y
 
-设 结果 = !求和([3, 4])
+结果 = !求和([3, 4])
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果") == 7
@@ -137,8 +137,8 @@ def test_pattern_macro_empty_list():
     [] => 引述 "空列表"
     _ => 引述 "非空列表"
 
-设 结果1 = !检查列表([])
-设 结果2 = !检查列表([1])
+结果1 = !检查列表([])
+结果2 = !检查列表([1])
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果1") == "空列表"
@@ -151,7 +151,7 @@ def test_pattern_macro_dict_destructure():
 定义宏 取名(数据) 匹配
     {"姓名": 名字} => 引述 $名字
 
-设 结果 = !取名({"姓名": "张三"})
+结果 = !取名({"姓名": "张三"})
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果") == "张三"
@@ -170,9 +170,9 @@ def test_pattern_macro_guard():
     x 当 x < 0 => 引述 "负数"
     _ => 引述 "零"
 
-设 结果1 = !分类(5)
-设 结果2 = !分类(-3)
-设 结果3 = !分类(0)
+结果1 = !分类(5)
+结果2 = !分类(-3)
+结果3 = !分类(0)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果1") == "正数"
@@ -193,9 +193,9 @@ def test_pattern_macro_type_check():
     类型:数值 => 引述 "是数值"
     _ => 引述 "其他"
 
-设 结果1 = !类型描述([1, 2])
-设 结果2 = !类型描述(42)
-设 结果3 = !类型描述("hello")
+结果1 = !类型描述([1, 2])
+结果2 = !类型描述(42)
+结果3 = !类型描述("hello")
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果1") == "是列表"
@@ -218,8 +218,8 @@ def test_pattern_macro_with_normal_macro():
     0 => 引述 "零"
     _ => 引述 "非零"
 
-设 结果1 = !加一(5)
-设 结果2 = !描述(0)
+结果1 = !加一(5)
+结果2 = !描述(0)
 """
     result, interpreter = run_code(code)
     assert interpreter.global_env.get("结果1") == 6
@@ -237,7 +237,7 @@ def test_pattern_macro_no_match_error():
 定义宏 严格(值) 匹配
     0 => 引述 "零"
 
-设 结果 = !严格(5)
+结果 = !严格(5)
 """
     with pytest.raises(Exception):
         run_code(code)

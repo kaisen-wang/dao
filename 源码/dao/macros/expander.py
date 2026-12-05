@@ -223,7 +223,7 @@ class MacroExpander:
         )
 
         # 将宏调用参数绑定到匹配主题
-        # 例如：!描述(0) → 设 值 = 0; 匹配 值 ...
+        # 例如：!描述(0) → 值 = 0; 匹配 值 ...
         bindings = {}
         for i, param in enumerate(macro_info.parameters):
             param_name = param.split('=')[0].strip()

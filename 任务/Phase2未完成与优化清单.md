@@ -181,7 +181,7 @@ rg "^(    )?print\(" dao/ --type py
 ├── 约束传播 AC-3                → dao/logic/constraints/ac3.py + test_ac3.py
 ├── 统一性能基准套件             → tests/benchmarks/ + run_all.py
 ├── 测试覆盖率验证               → 已测量，总覆盖率 85%（模块目标见 E 项）
-├── 修复 设 自动声明             → exec_assignment 自动降级到 define
+├── 修复赋值自动声明             → exec_assignment 自动降级到 define（原 设 关键字已移除）
 ├── 修复 13 个预先存在的测试失败  → 历史记录 982/982（2026-07-19）
 │   ├── 逻辑求解器 to_dict ? 前缀  → 8 个测试
 │   ├── 宏语法（且/时间戳）        → 3 个集成测试
